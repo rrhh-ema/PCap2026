@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan de Capacitación 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f4f4f2;min-height:100vh;color:#1a1a1a}
+.app{max-width:600px;margin:0 auto;background:#f4f4f2;min-height:100vh;display:flex;flex-direction:column}
+.header{background:#fff;border-bottom:1px solid #e5e5e0;padding:12px 16px;position:sticky;top:0;z-index:20}
+.header-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.header-left{flex:1;min-width:0}
+.header-title{font-size:16px;font-weight:600;color:#111}
+.header-sub{font-size:11px;color:#777;margin-top:1px;display:flex;align-items:center;gap:4px}
+.header-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.sync-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#1D9E75;flex-shrink:0}
+.sync-dot.syncing{background:#EF9F27;animation:pulse 1s infinite}
+.sync-dot.error{background:#E24B4A}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.btn-green{background:#1D9E75;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn-green:hover{background:#0F6E56}
+.btn-green:disabled{background:#aaa;cursor:not-allowed}
+.btn-gray{background:#f4f4f2;color:#555;border:1px solid #ddd;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;white-space:nowrap}
+.btn-gray:hover{background:#e8e8e4}
+.user-avatar{width:28px;height:28px;border-radius:50%;background:#E1F5EE;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#085041;flex-shrink:0}
+.filter-bar{background:#fff;border-bottom:1px solid #e5e5e0;padding:8px 16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.filter-bar label{font-size:11px;color:#888;white-space:nowrap}
+.filter-bar select{font-size:11px;padding:4px 7px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#111;cursor:pointer}
+.filter-bar select:focus{outline:none;border-color:#1D9E75}
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:8px 16px;background:#fff;border-bottom:1px solid #e5e5e0}
+.stat{background:#f4f4f2;border-radius:8px;padding:7px;text-align:center}
+.stat-num{font-size:18px;font-weight:600;color:#111}
+.stat-lbl{font-size:10px;color:#888;margin-top:1px}
+.stat-num.ok{color:#0F6E56}.stat-num.pend{color:#BA7517}.stat-num.miss{color:#A32D2D}
+.tabs{display:flex;background:#fff;border-bottom:1px solid #e5e5e0;padding:0 12px;overflow-x:auto;position:sticky;top:62px;z-index:19}
+.tab{flex-shrink:0;padding:10px 12px;font-size:11px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;color:#888;white-space:nowrap}
+.tab.active{color:#1D9E75;border-bottom-color:#1D9E75}
+.content{flex:1;padding:10px 16px}
+/* TIPO BADGES */
+.tipo-badge{display:inline-block;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:700;white-space:nowrap}
+.tipo-REMO{background:#E6F1FB;color:#185FA5}
+.tipo-SST{background:#FCEBEB;color:#A32D2D}
+.tipo-SALUD{background:#E1F5EE;color:#085041}
+.tipo-AMBIENTE{background:#EAF3DE;color:#27500A}
+.tipo-CALIFICACION{background:#EEEDFE;color:#3C3489}
+.tipo-INDUCCION{background:#FAEEDA;color:#854F0B}
+.tipo-OTRO{background:#f4f4f2;color:#555}
+/* CARDS */
+.cap-card{background:#fff;border-radius:12px;border:1px solid #e5e5e0;padding:12px;margin-bottom:8px;cursor:pointer;transition:border-color .15s}
+.cap-card:hover{border-color:#aaa}
+.cap-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:6px}
+.cap-title{font-size:13px;font-weight:600;color:#111;flex:1}
+.badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.badge.realizada{background:#E1F5EE;color:#085041}
+.badge.pendiente{background:#FAEEDA;color:#854F0B}
+.badge.vencida{background:#FCEBEB;color:#A32D2D}
+.badge.programada{background:#E6F1FB;color:#185FA5}
+.cap-meta{display:flex;flex-wrap:wrap;gap:5px;font-size:11px;color:#777;margin-bottom:7px;align-items:center}
+.chip-bim{display:inline-block;padding:2px 6px;border-radius:99px;font-size:10px;font-weight:500;background:#f4f4f2;color:#666}
+.progress-bar{height:4px;background:#eee;border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;border-radius:99px;background:#1D9E75;transition:width .3s}
+.progress-fill.warn{background:#EF9F27}
+.progress-fill.danger{background:#E24B4A}
+.progress-fill.purple{background:#7F77DD}
+.cap-asist{display:flex;align-items:center;justify-content:space-between;margin-top:5px}
+.asist-nums{font-size:11px;color:#777}
+.asist-pct{font-size:11px;font-weight:600;color:#1D9E75}
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:100;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:16px 16px 0 0;padding:16px 16px 32px;width:100%;max-width:600px;max-height:92vh;overflow-y:auto}
+.modal-handle{width:32px;height:3px;background:#ccc;border-radius:99px;margin:0 auto 12px}
+.modal-section{margin-bottom:14px}
+.modal-section-title{font-size:11px;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #f0f0ec}
+.form-group{margin-bottom:11px}
+.form-label{font-size:11px;color:#777;margin-bottom:4px;display:block}
+.form-input{width:100%;padding:8px 11px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#111;font-size:13px;font-family:inherit}
+.form-input:focus{outline:none;border-color:#1D9E75}
+select.form-input{cursor:pointer}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn-row{display:flex;gap:8px;margin-top:14px}
+.btn-prim{flex:1;background:#1D9E75;color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:600;cursor:pointer}
+.btn-prim:hover{background:#0F6E56}
+.btn-prim:disabled{background:#aaa;cursor:not-allowed}
+.btn-sec{flex:1;background:#fff;color:#666;border:1px solid #ddd;border-radius:8px;padding:10px;font-size:13px;cursor:pointer}
+.btn-sec:hover{background:#f4f4f2}
+.btn-del{background:#FCEBEB;color:#A32D2D;border:1px solid #F09595;border-radius:8px;padding:7px 10px;font-size:12px;cursor:pointer}
+.btn-del:hover{background:#F7C1C1}
+.btn-export{background:#E6F1FB;color:#185FA5;border:1px solid #85B7EB;border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer;font-weight:500}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:7px;border:1px solid #ddd;background:#fff;cursor:pointer;color:#555}
+.btn-sm:hover{background:#f4f4f2}
+.btn-sm.green{background:#E1F5EE;color:#085041;border-color:#5DCAA5}
+.btn-sm.blue{background:#E6F1FB;color:#185FA5;border-color:#85B7EB}
+.btn-sm.red{background:#FCEBEB;color:#A32D2D;border-color:#F09595}
+.detail-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f0f0ec;font-size:12px}
+.detail-row:last-child{border-bottom:none}
+.detail-key{color:#777}
+.detail-val{color:#111;font-weight:500;text-align:right;max-width:60%}
+.legajo-table{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed}
+.legajo-table th{text-align:left;padding:5px 7px;background:#f4f4f2;color:#888;font-weight:600;font-size:10px;border-bottom:1px solid #eee}
+.legajo-table td{padding:5px 7px;border-bottom:1px solid #f0f0ec;color:#111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.legajo-table tr:last-child td{border-bottom:none}
+.del-btn{background:none;border:none;cursor:pointer;color:#ccc;font-size:14px;padding:0;line-height:1}
+.del-btn:hover{color:#A32D2D}
+.nota-chip{display:inline-block;padding:1px 6px;border-radius:99px;font-size:10px;font-weight:600}
+.nota-ok{background:#E1F5EE;color:#085041}
+.nota-fail{background:#FCEBEB;color:#A32D2D}
+/* REPOSITORIO */
+.material-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f4f4f2;border-radius:8px;margin-bottom:6px}
+.material-icon{font-size:16px;flex-shrink:0}
+.material-info{flex:1;min-width:0}
+.material-name{font-size:12px;font-weight:500;color:#111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.material-meta{font-size:10px;color:#888}
+.material-actions{display:flex;gap:4px;flex-shrink:0}
+/* EVALUACION */
+.eval-card{background:#f4f4f2;border-radius:10px;padding:12px;margin-bottom:8px}
+.eval-title{font-size:13px;font-weight:600;color:#111;margin-bottom:4px}
+.eval-meta{font-size:11px;color:#777;margin-bottom:8px}
+.pregunta-item{background:#fff;border:1px solid #e5e5e0;border-radius:8px;padding:10px;margin-bottom:8px}
+.pregunta-num{font-size:10px;color:#888;margin-bottom:4px}
+.pregunta-texto{font-size:13px;font-weight:500;color:#111;margin-bottom:8px}
+.opcion-label{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;border:1px solid #e5e5e0;margin-bottom:5px;cursor:pointer;font-size:13px;background:#fff;transition:all .15s}
+.opcion-label:hover{border-color:#1D9E75;background:#E1F5EE}
+.opcion-label.selected{border-color:#1D9E75;background:#E1F5EE;color:#085041;font-weight:500}
+.opcion-label.correct{border-color:#1D9E75;background:#E1F5EE}
+.opcion-label.wrong{border-color:#E24B4A;background:#FCEBEB}
+.opcion-radio{width:14px;height:14px;accent-color:#1D9E75;flex-shrink:0}
+/* PLAN BLOCKS */
+.plan-block{background:#fff;border-radius:12px;border:1px solid #e5e5e0;padding:12px;margin-bottom:8px}
+.plan-block-title{font-size:13px;font-weight:600;color:#111;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.plan-row-item{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f0f0ec;cursor:pointer}
+.plan-row-item:last-child{border-bottom:none}
+.plan-row-item:hover{opacity:.75}
+.plan-item-name{font-size:12px;color:#111;flex:1;margin-right:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini-bar{flex:1;max-width:55px;height:4px;background:#eee;border-radius:99px;overflow:hidden;margin:0 6px}
+.mini-fill{height:100%;border-radius:99px;background:#1D9E75}
+.mini-fill.warn{background:#EF9F27}
+.mini-fill.danger{background:#E24B4A}
+/* CONFIG */
+.config-section{background:#fff;border-radius:12px;border:1px solid #e5e5e0;padding:12px;margin-bottom:8px}
+.config-title{font-size:13px;font-weight:600;color:#111;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.tag-list{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.tag{background:#f4f4f2;border:1px solid #e0e0da;border-radius:99px;padding:3px 9px;font-size:11px;color:#111;display:flex;align-items:center;gap:4px}
+.tag-del{color:#bbb;cursor:pointer;font-size:13px;line-height:1}
+.tag-del:hover{color:#A32D2D}
+/* USUARIOS */
+.user-card{background:#fff;border-radius:10px;border:1px solid #e5e5e0;padding:10px;margin-bottom:7px;display:flex;align-items:center;gap:10px}
+.user-card-info{flex:1;min-width:0}
+.user-card-name{font-size:12px;font-weight:600;color:#111}
+.user-card-meta{font-size:10px;color:#888;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* MISC */
+.upload-label{background:#E1F5EE;color:#085041;border:1px solid #5DCAA5;border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer;font-weight:500;white-space:nowrap}
+.upload-label:hover{background:#9FE1CB}
+.empty-state{text-align:center;padding:32px 24px;color:#888}
+.empty-num{font-size:28px;margin-bottom:8px}
+.empty-t{font-size:13px;font-weight:600;color:#333;margin-bottom:4px}
+.loading{text-align:center;padding:40px;color:#888;font-size:13px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:9px 18px;border-radius:8px;font-size:12px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+.visor-banner{background:#FAEEDA;border-bottom:1px solid #FAC775;padding:7px 16px;font-size:11px;color:#854F0B;text-align:center;font-weight:500}
+/* LOGIN */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f4f4f2;padding:24px}
+.login-card{background:#fff;border-radius:16px;border:1px solid #e5e5e0;padding:28px 24px;width:100%;max-width:340px}
+.login-logo-icon{width:52px;height:52px;background:#E1F5EE;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:24px}
+.login-title{font-size:18px;font-weight:600;color:#111;text-align:center}
+.login-sub{font-size:12px;color:#888;text-align:center;margin-top:3px;margin-bottom:20px}
+.login-label{font-size:12px;color:#666;margin-bottom:4px;display:block;font-weight:500}
+.login-input{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:14px;color:#111;font-family:inherit;margin-bottom:12px}
+.login-input:focus{outline:none;border-color:#1D9E75}
+.login-btn{width:100%;background:#1D9E75;color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:600;cursor:pointer}
+.login-btn:hover{background:#0F6E56}
+.login-btn:disabled{background:#aaa}
+.login-error{background:#FCEBEB;color:#A32D2D;border-radius:8px;padding:10px 12px;font-size:12px;margin-top:12px;text-align:left;display:none;line-height:1.5}
+/* FORM EVAL PUBLICO */
+.eval-public-wrap{min-height:100vh;background:#f4f4f2;padding:16px}
+.eval-public-card{max-width:560px;margin:0 auto;background:#fff;border-radius:16px;border:1px solid #e5e5e0;padding:20px}
+.result-card{text-align:center;padding:24px}
+.result-score{font-size:48px;font-weight:700;margin:12px 0}
+.result-score.ok{color:#1D9E75}
+.result-score.fail{color:#E24B4A}
+@media(max-width:400px){.stats-bar{grid-template-columns:repeat(2,1fr)}.form-row{grid-template-columns:1fr}.form-row-3{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="login-wrap">
+  <div class="login-card">
+    <div class="login-logo-icon">🎓</div>
+    <div class="login-title">Plan de Capacitación 2026</div>
+    <div class="login-sub">Ingresá con tu usuario</div>
+    <label class="login-label">Email</label>
+    <input class="login-input" id="login-email" type="email" placeholder="usuario@empresa.com" autocomplete="email">
+    <label class="login-label">Contraseña</label>
+    <input class="login-input" id="login-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" id="login-btn" onclick="doLogin()">Ingresar</button>
+    <div class="login-error" id="login-error" style="display:none">
+      <strong>Usuario o contraseña incorrectos.</strong><br>
+      <span style="font-size:11px">Verificá el email y la contraseña. Si no podés ingresar, contactá al administrador.</span>
+    </div>
+    <div style="text-align:center;margin-top:12px">
+      <button onclick="openForgot()" style="background:none;border:none;color:#888;font-size:12px;cursor:pointer;text-decoration:underline">¿Olvidaste tu contraseña?</button>
+    </div>
+  </div>
+</div>
+
+<!-- FORGOT MODAL -->
+<div id="forgot-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:16px;padding:24px;width:90%;max-width:340px;margin:auto;margin-top:80px">
+    <div style="font-size:15px;font-weight:600;color:#111;margin-bottom:6px">Recuperar acceso</div>
+    <p style="font-size:12px;color:#777;margin-bottom:12px">Ingresá tu email. Si existe en el sistema, te generamos un código que el administrador puede usar para resetearte la contraseña desde el panel Usuarios.</p>
+    <input class="login-input" id="forgot-email" type="email" placeholder="tu@email.com">
+    <div id="forgot-error" style="display:none;background:#FCEBEB;color:#A32D2D;border-radius:7px;padding:8px;font-size:12px;margin-bottom:8px">Email no encontrado en el sistema.</div>
+    <div id="forgot-code-box" style="display:none;background:#E1F5EE;border-radius:8px;padding:12px;margin-bottom:10px;text-align:center">
+      <div style="font-size:11px;color:#777;margin-bottom:4px">Tu código de recuperación es:</div>
+      <div id="forgot-code" style="font-size:26px;font-weight:700;color:#085041;letter-spacing:6px"></div>
+      <div style="font-size:11px;color:#777;margin-top:6px">Mostráselo al administrador para que resetee tu clave desde el panel Usuarios.</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button onclick="closeForgot()" style="flex:1;background:#fff;color:#666;border:1px solid #ddd;border-radius:8px;padding:10px;font-size:13px;cursor:pointer">Cerrar</button>
+      <button onclick="doForgot()" id="forgot-btn" style="flex:1;background:#1D9E75;color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:600;cursor:pointer">Generar código</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app-wrap" style="display:none">
+  <div class="header">
+    <div class="header-row">
+      <div class="header-left">
+        <div class="header-title">Plan de Capacitación 2026</div>
+        <div class="header-sub"><span class="sync-dot" id="sync-dot"></span><span id="hdr-sub">Conectando...</span></div>
+      </div>
+      <div class="header-right">
+        <button class="btn-green" id="btn-nueva" onclick="openNewCap()" style="display:none">+ Nueva</button>
+        <div id="user-avatar" class="user-avatar">?</div>
+        <button class="btn-gray" onclick="doLogout()">Salir</button>
+      </div>
+    </div>
+  </div>
+  <div id="visor-banner" class="visor-banner" style="display:none">👁 Modo visualización — solo lectura</div>
+  <div class="filter-bar">
+    <label>Tipo</label>
+    <select id="flt-tipo" onchange="applyFilters()"><option value="">Todos</option></select>
+    <label>Bimestre</label>
+    <select id="flt-bim" onchange="applyFilters()">
+      <option value="">Todos</option>
+      <option>1° Bimestre (Ene-Feb)</option><option>2° Bimestre (Mar-Abr)</option>
+      <option>3° Bimestre (May-Jun)</option><option>4° Bimestre (Jul-Ago)</option>
+      <option>5° Bimestre (Sep-Oct)</option><option>6° Bimestre (Nov-Dic)</option>
+    </select>
+    <label>UN</label>
+    <select id="flt-un" onchange="applyFilters()"><option value="">Todas</option></select>
+    <label>Sector</label>
+    <select id="flt-sec" onchange="applyFilters()"><option value="">Todos</option></select>
+  </div>
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-num" id="st-tot">—</div><div class="stat-lbl">Total</div></div>
+    <div class="stat"><div class="stat-num ok" id="st-ok">—</div><div class="stat-lbl">Realizadas</div></div>
+    <div class="stat"><div class="stat-num pend" id="st-pend">—</div><div class="stat-lbl">Pendientes</div></div>
+    <div class="stat"><div class="stat-num miss" id="st-venc">—</div><div class="stat-lbl">Vencidas</div></div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" id="tab-lista" onclick="switchTab('lista')">Lista</div>
+    <div class="tab" id="tab-tipo" onclick="switchTab('tipo')">Por tipo</div>
+    <div class="tab" id="tab-bim" onclick="switchTab('bim')">Bimestres</div>
+    <div class="tab" id="tab-un" onclick="switchTab('un')">UN/Sector</div>
+    <div class="tab" id="tab-resumen" onclick="switchTab('resumen')">Resumen</div>
+    <div class="tab" id="tab-config" onclick="switchTab('config')" style="display:none">Configurar</div>
+    <div class="tab" id="tab-usuarios" onclick="switchTab('usuarios')" style="display:none">Usuarios</div>
+  </div>
+  <div class="content" id="content"><div class="loading">Cargando...</div></div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay" onclick="overlayClick(event)">
+  <div class="modal" id="modal-box"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPA_URL='https://alfmizpxkfvafvipjkvr.supabase.co';
+const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFsZm1penB4a2Z2YWZ2aXBqa3ZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU2OTc4NzEsImV4cCI6MjA5MTI3Mzg3MX0.4kUViDv8QA4mwXK_uDCaGqT3vorEo1MFFRKn_gU4-eg';
+const H={'Content-Type':'application/json','apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Prefer':'return=representation'};
+const BIMESTRES=['1° Bimestre (Ene-Feb)','2° Bimestre (Mar-Abr)','3° Bimestre (May-Jun)','4° Bimestre (Jul-Ago)','5° Bimestre (Sep-Oct)','6° Bimestre (Nov-Dic)'];
+
+let caps=[],asistentes=[],uns=[],sectores=[],usuarios=[],tipos=[],materiales=[],evaluaciones=[],preguntas=[];
+let currentTab='lista',fltBim='',fltUN='',fltSec='',fltTipo='';
+let currentUser=null;
+
+function isAdmin(){return currentUser&&currentUser.rol==='admin';}
+function canEdit(){return isAdmin();}
+
+async function api(method,table,body,query){
+  query=query||'';
+  const r=await fetch(`${SUPA_URL}/rest/v1/${table}${query}`,{method,headers:H,body:body?JSON.stringify(body):undefined});
+  if(!r.ok) throw new Error(await r.text());
+  if(r.status===204) return null;
+  const ct=r.headers.get('content-type')||'';
+  return ct.includes('json')?r.json():null;
+}
+
+function setSyncStatus(s){const d=document.getElementById('sync-dot');d.className='sync-dot'+(s==='syncing'?' syncing':s==='error'?' error':'');}
+function toast(msg,dur){dur=dur||2500;const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),dur);}
+
+async function doLogin(){
+  const email=document.getElementById('login-email').value.trim().toLowerCase();
+  const pass=document.getElementById('login-pass').value.trim();
+  const btn=document.getElementById('login-btn');
+  const err=document.getElementById('login-error');
+  if(!email||!pass)return;
+  btn.disabled=true;btn.textContent='Ingresando...';err.style.display='none';
+  try{
+    const res=await api('GET','usuarios','',`?email=eq.${encodeURIComponent(email)}&password_hash=eq.${encodeURIComponent(pass)}&activo=eq.true`);
+    if(!res||!res.length){err.style.display='block';btn.disabled=false;btn.textContent='Ingresar';document.getElementById('login-pass').value='';document.getElementById('login-pass').focus();return;}
+    currentUser=res[0];
+    sessionStorage.setItem('capUser',JSON.stringify(currentUser));
+    showApp();
+  }catch(e){err.textContent='Error de conexión.';err.style.display='block';btn.disabled=false;btn.textContent='Ingresar';}
+}
+
+function doLogout(){
+  sessionStorage.removeItem('capUser');currentUser=null;
+  document.getElementById('login-wrap').style.display='flex';
+  document.getElementById('app-wrap').style.display='none';
+  document.getElementById('login-email').value='';
+  document.getElementById('login-pass').value='';
+  document.getElementById('login-btn').disabled=false;
+  document.getElementById('login-btn').textContent='Ingresar';
+  document.getElementById('login-error').style.display='none';
+}
+
+function showApp(){
+  document.getElementById('login-wrap').style.display='none';
+  document.getElementById('app-wrap').style.display='flex';
+  const av=document.getElementById('user-avatar');
+  av.textContent=(currentUser.nombre||'?').charAt(0).toUpperCase();
+  document.getElementById('visor-banner').style.display=isAdmin()?'none':'block';
+  document.getElementById('tab-config').style.display=isAdmin()?'':'none';
+  document.getElementById('tab-usuarios').style.display=isAdmin()?'':'none';
+  document.getElementById('btn-nueva').style.display=isAdmin()?'inline-block':'none';
+  if(!isAdmin()&&currentUser.un) fltUN=currentUser.un;
+  if(!isAdmin()&&currentUser.sector) fltSec=currentUser.sector;
+  loadAll();
+}
+
+async function loadAll(){
+  setSyncStatus('syncing');
+  document.getElementById('hdr-sub').textContent='Sincronizando...';
+  try{
+    const queries=[
+      api('GET','capacitaciones','','?order=fecha.asc'),
+      api('GET','asistentes','','?order=nombre.asc'),
+      api('GET','unidades_negocio','','?order=nombre.asc'),
+      api('GET','sectores','','?order=nombre.asc'),
+      api('GET','tipos_capacitacion','','?activo=eq.true&order=codigo.asc'),
+      api('GET','materiales','','?order=created_at.asc'),
+      api('GET','evaluaciones','','?order=created_at.asc'),
+      api('GET','preguntas_evaluacion','','?order=orden.asc')
+    ];
+    if(isAdmin()) queries.push(api('GET','usuarios','','?order=nombre.asc'));
+    const res=await Promise.all(queries);
+    caps=res[0]||[];asistentes=res[1]||[];uns=res[2]||[];sectores=res[3]||[];
+    tipos=res[4]||[];materiales=res[5]||[];evaluaciones=res[6]||[];preguntas=res[7]||[];
+    if(isAdmin()) usuarios=res[8]||[];
+    setSyncStatus('ok');updateSub();populateFilters();renderContent();
+  }catch(e){setSyncStatus('error');document.getElementById('hdr-sub').textContent='Sin conexión';}
+}
+
+function updateSub(){
+  const total=caps.length,ok=caps.filter(c=>c.estado==='Realizada').length;
+  const pct=total?Math.round(ok/total*100):0;
+  const nombre=currentUser?(currentUser.nombre||'').split(' ')[0]:'';
+  document.getElementById('hdr-sub').textContent=`Hola ${nombre} · ${pct}% completado`;
+}
+
+function getA(capId){return asistentes.filter(a=>a.capacitacion_id===capId);}
+function getMat(capId){return materiales.filter(m=>m.capacitacion_id===capId);}
+function getEval(capId){return evaluaciones.find(e=>e.capacitacion_id===capId);}
+function getTipo(codigo){return tipos.find(t=>t.codigo===codigo)||{codigo:'OTRO',nombre:'Otro',tiene_evaluacion:false,tiene_repositorio:false};}
+
+function getFiltered(){
+  return caps.filter(c=>{
+    if(fltTipo&&c.tipo_codigo!==fltTipo) return false;
+    if(fltBim&&c.bimestre!==fltBim) return false;
+    if(fltUN||fltSec){
+      const a=getA(c.id);
+      if(!a.length) return true;
+      return a.some(x=>{if(fltUN&&x.un!==fltUN)return false;if(fltSec&&x.sector!==fltSec)return false;return true;});
+    }
+    return true;
+  });
+}
+
+function applyFilters(){
+  fltTipo=document.getElementById('flt-tipo').value;
+  fltBim=document.getElementById('flt-bim').value;
+  fltUN=document.getElementById('flt-un').value;
+  fltSec=document.getElementById('flt-sec').value;
+  renderContent();
+}
+
+function populateFilters(){
+  const tipoEl=document.getElementById('flt-tipo');
+  tipoEl.innerHTML='<option value="">Todos</option>'+tipos.map(t=>`<option value="${t.codigo}"${fltTipo===t.codigo?' selected':''}>${t.codigo} — ${t.nombre}</option>`).join('');
+  const unEl=document.getElementById('flt-un');
+  const secEl=document.getElementById('flt-sec');
+  if(!isAdmin()&&currentUser.un){
+    unEl.innerHTML=`<option value="${esc(currentUser.un)}">${esc(currentUser.un)}</option>`;unEl.disabled=true;
+    if(currentUser.sector){secEl.innerHTML=`<option value="${esc(currentUser.sector)}">${esc(currentUser.sector)}</option>`;secEl.disabled=true;}
+    else{secEl.innerHTML='<option value="">Todos</option>'+sectores.filter(s=>s.un===currentUser.un).map(s=>`<option${fltSec===s.nombre?' selected':''}>${s.nombre}</option>`).join('');secEl.disabled=false;}
+  }else{
+    unEl.disabled=false;secEl.disabled=false;
+    unEl.innerHTML='<option value="">Todas</option>'+uns.map(u=>`<option${fltUN===u.nombre?' selected':''}>${u.nombre}</option>`).join('');
+    secEl.innerHTML='<option value="">Todos</option>'+sectores.map(s=>`<option${fltSec===s.nombre?' selected':''}>${s.nombre}</option>`).join('');
+  }
+  document.getElementById('flt-bim').value=fltBim;
+}
+
+function renderStats(f){
+  document.getElementById('st-tot').textContent=f.length;
+  document.getElementById('st-ok').textContent=f.filter(c=>c.estado==='Realizada').length;
+  document.getElementById('st-pend').textContent=f.filter(c=>c.estado==='Pendiente'||c.estado==='Programada').length;
+  document.getElementById('st-venc').textContent=f.filter(c=>c.estado==='Vencida').length;
+}
+
+function sFill(estado,pct){
+  if(estado==='Vencida')return'danger';if(estado==='Pendiente')return'warn';
+  if(estado==='Programada')return'purple';if(pct<50)return'warn';return'';
+}
+
+function tipoBadge(codigo){
+  const t=getTipo(codigo);
+  return`<span class="tipo-badge tipo-${codigo||'OTRO'}">${t.codigo}</span>`;
+}
+
+function capCard(c){
+  const a=getA(c.id),comp=a.filter(x=>x.completo).length,esp=c.participantes_esperados||0;
+  const pct=esp?Math.round(comp/esp*100):0;
+  const t=getTipo(c.tipo_codigo);
+  const iconos=[];
+  if(t.tiene_repositorio&&getMat(c.id).length) iconos.push('📎');
+  const ev=getEval(c.id);
+  if(ev) iconos.push(ev.activa?'📝':'📋');
+  return`<div class="cap-card" onclick="openDetail(${c.id})">
+    <div class="cap-top">
+      <div class="cap-title">${esc(c.titulo)}</div>
+      <span class="badge ${(c.estado||'').toLowerCase()}">${c.estado}</span>
+    </div>
+    <div class="cap-meta">
+      ${tipoBadge(c.tipo_codigo)}
+      <span>${esc(c.area||'')}</span><span>·</span>
+      <span>${fmtF(c.fecha)}</span><span>·</span><span>${c.duracion}h</span>
+      ${c.codigo_redmine?`<span style="font-size:10px;color:#185FA5;font-weight:600">${esc(c.codigo_redmine)}</span>`:''}
+      ${c.bimestre?`<span class="chip-bim">${c.bimestre.split('(')[0].trim()}</span>`:''}
+      ${iconos.length?`<span style="color:#888">${iconos.join(' ')}</span>`:''}
+    </div>
+    <div class="cap-asist"><span class="asist-nums">${comp} / ${esp} completaron</span><span class="asist-pct">${pct}%</span></div>
+    <div class="progress-bar" style="margin-top:4px"><div class="progress-fill ${sFill(c.estado,pct)}" style="width:${Math.min(pct,100)}%"></div></div>
+  </div>`;
+}
+
+function switchTab(t){
+  currentTab=t;
+  ['lista','tipo','bim','un','resumen','config','usuarios'].forEach(x=>{const el=document.getElementById('tab-'+x);if(el)el.classList.toggle('active',x===t);});
+  renderContent();
+}
+
+function renderContent(){
+  const f=getFiltered();renderStats(f);
+  const el=document.getElementById('content');
+  if(currentTab==='lista') el.innerHTML=f.length?f.map(c=>capCard(c)).join(''):'<div class="empty-state"><div class="empty-num">📋</div><div class="empty-t">Sin resultados</div></div>';
+  else if(currentTab==='tipo') el.innerHTML=renderPorTipo();
+  else if(currentTab==='bim') el.innerHTML=renderBim();
+  else if(currentTab==='un') el.innerHTML=renderUN();
+  else if(currentTab==='resumen') el.innerHTML=renderResumen();
+  else if(currentTab==='config') el.innerHTML=renderConfig();
+  else if(currentTab==='usuarios') el.innerHTML=renderUsuarios();
+}
+
+function renderPorTipo(){
+  let html='';
+  tipos.forEach(t=>{
+    const grupo=getFiltered().filter(c=>c.tipo_codigo===t.codigo);
+    const ok=grupo.filter(c=>c.estado==='Realizada').length;
+    const pct=grupo.length?Math.round(ok/grupo.length*100):0;
+    const fill=pct>=75?'':pct>=40?'warn':'danger';
+    const rows=grupo.length?grupo.map(c=>{
+      const a=getA(c.id),comp=a.filter(x=>x.completo).length,esp=c.participantes_esperados||0;
+      const p=esp?Math.round(comp/esp*100):0;
+      return`<div class="plan-row-item" onclick="openDetail(${c.id})"><span class="plan-item-name">${esc(c.titulo)}</span><div class="mini-bar"><div class="mini-fill ${p>=75?'':p>=40?'warn':'danger'}" style="width:${p}%"></div></div><span class="badge ${(c.estado||'').toLowerCase()}">${c.estado}</span></div>`;
+    }).join(''):'<p style="font-size:11px;color:#ccc;padding:3px 0">Sin capacitaciones de este tipo</p>';
+    html+=`<div class="plan-block">
+      <div class="plan-block-title">
+        <span>${tipoBadge(t.codigo)} <span style="margin-left:6px">${t.nombre}</span></span>
+        <span style="font-size:11px;color:#888;font-weight:400">${ok}/${grupo.length} · ${pct}%</span>
+      </div>
+      <div class="progress-bar" style="height:4px;margin-bottom:8px"><div class="progress-fill ${fill}" style="width:${pct}%"></div></div>
+      ${rows}
+    </div>`;
+  });
+  return html||'<div class="empty-state"><div class="empty-num">📊</div><div class="empty-t">Sin datos</div></div>';
+}
+
+function renderBim(){
+  return BIMESTRES.map(b=>{
+    const g=getFiltered().filter(c=>c.bimestre===b);
+    const ok=g.filter(c=>c.estado==='Realizada').length;
+    const pct=g.length?Math.round(ok/g.length*100):0;
+    const fill=pct>=75?'':pct>=40?'warn':'danger';
+    const rows=g.length?g.map(c=>{
+      const a=getA(c.id),comp=a.filter(x=>x.completo).length,esp=c.participantes_esperados||0;
+      const p=esp?Math.round(comp/esp*100):0;
+      return`<div class="plan-row-item" onclick="openDetail(${c.id})">${tipoBadge(c.tipo_codigo)}<span class="plan-item-name" style="margin-left:6px">${esc(c.titulo)}</span><div class="mini-bar"><div class="mini-fill ${p>=75?'':p>=40?'warn':'danger'}" style="width:${p}%"></div></div><span class="badge ${(c.estado||'').toLowerCase()}">${c.estado}</span></div>`;
+    }).join(''):'<p style="font-size:11px;color:#ccc;padding:3px 0">Sin capacitaciones</p>';
+    return`<div class="plan-block"><div class="plan-block-title"><span>${b}</span><span style="font-size:11px;color:#888;font-weight:400">${ok}/${g.length} · ${pct}%</span></div><div class="progress-bar" style="height:4px;margin-bottom:8px"><div class="progress-fill ${fill}" style="width:${pct}%"></div></div>${rows}</div>`;
+  }).join('');
+}
+
+function renderUN(){
+  const f=getFiltered();
+  const unList=fltUN?uns.filter(u=>u.nombre===fltUN):uns;
+  if(!unList.length)return'<div class="empty-state"><div class="empty-num">🏢</div><div class="empty-t">Sin unidades configuradas</div></div>';
+  return unList.map(un=>{
+    const secList=fltSec?sectores.filter(s=>s.un===un.nombre&&s.nombre===fltSec):sectores.filter(s=>s.un===un.nombre);
+    const secRows=secList.map(sec=>{
+      const capsConSec=f.filter(c=>getA(c.id).some(a=>a.sector===sec.nombre&&a.un===un.nombre));
+      const partics=[...new Map(f.flatMap(c=>getA(c.id).filter(a=>a.sector===sec.nombre&&a.un===un.nombre)).map(a=>[a.legajo,a])).values()];
+      const capRows=capsConSec.length?capsConSec.map(c=>{
+        const as=getA(c.id).filter(a=>a.sector===sec.nombre&&a.un===un.nombre);
+        const comp=as.filter(a=>a.completo).length;
+        return`<div class="plan-row-item" onclick="openDetail(${c.id})">${tipoBadge(c.tipo_codigo)}<span class="plan-item-name" style="margin-left:5px">${esc(c.titulo)}</span><span style="font-size:10px;color:#999;margin-right:5px">${comp}/${as.length}</span><span class="badge ${(c.estado||'').toLowerCase()}">${c.estado}</span></div>`;
+      }).join(''):'<p style="font-size:11px;color:#ccc;padding:3px 0">Sin registros</p>';
+      return`<div style="margin-bottom:8px"><div style="font-size:11px;font-weight:600;color:#333;padding:4px 0;border-bottom:1px solid #f0f0ec;margin-bottom:4px">${esc(sec.nombre)} <span style="color:#999;font-weight:400">· ${partics.length} empleados · ${capsConSec.length} cap.</span></div>${capRows}</div>`;
+    }).join('')||'<p style="font-size:11px;color:#bbb">Sin sectores</p>';
+    return`<div class="plan-block"><div class="plan-block-title">🏢 ${esc(un.nombre)}</div>${secRows}</div>`;
+  }).join('');
+}
+
+function renderResumen(){
+  const total=caps.length,ok=caps.filter(c=>c.estado==='Realizada').length;
+  const pct=total?Math.round(ok/total*100):0;
+  const horas=caps.filter(c=>c.estado==='Realizada').reduce((s,c)=>s+Number(c.duracion||0),0);
+  const totalComp=asistentes.filter(a=>a.completo).length;
+  const totalEsp=caps.reduce((s,c)=>s+Number(c.participantes_esperados||0),0);
+  const pctA=totalEsp?Math.round(totalComp/totalEsp*100):0;
+  const vencidas=caps.filter(c=>c.estado==='Vencida').length;
+  const pendientes=caps.filter(c=>c.estado==='Pendiente'||c.estado==='Programada').length;
+
+  const tipoRows=tipos.map(t=>{
+    const g=caps.filter(c=>c.tipo_codigo===t.codigo);
+    const r=g.filter(c=>c.estado==='Realizada').length;
+    const p=g.length?Math.round(r/g.length*100):0;
+    return`<div class="plan-row-item" style="cursor:default">${tipoBadge(t.codigo)}<span class="plan-item-name" style="margin-left:6px">${t.nombre}</span><span style="font-size:10px;color:#999;margin-right:4px">${r}/${g.length}</span><div class="mini-bar"><div class="mini-fill ${p>=75?'':p>=40?'warn':'danger'}" style="width:${p}%"></div></div><span style="font-size:11px;font-weight:600;min-width:28px;text-align:right">${p}%</span></div>`;
+  }).join('');
+
+  // Datos para grafico de linea mensual
+  const meses=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const dataMeses=meses.map((m,i)=>{
+    const mes=i+1;
+    const capsDelMes=caps.filter(c=>{if(!c.fecha)return false;const cm=parseInt(c.fecha.split('-')[1]);return cm===mes;});
+    const realizadas=capsDelMes.filter(c=>c.estado==='Realizada').length;
+    const planificadas=capsDelMes.length;
+    return{m,realizadas,planificadas,pct:planificadas?Math.round(realizadas/planificadas*100):null};
+  });
+
+  // Datos para grafico de efectividad
+  const capsConEval=caps.filter(c=>{
+    const t=getTipo(c.tipo_codigo);
+    return t.tiene_evaluacion;
+  });
+  const evalData=capsConEval.map(c=>{
+    const a=getA(c.id).filter(x=>x.nota!=null);
+    const prom=a.length?(a.reduce((s,x)=>s+x.nota,0)/a.length):null;
+    const apr=a.length?Math.round(a.filter(x=>x.nota>=(c.nota_aprobacion||6)).length/a.length*100):null;
+    return{titulo:c.titulo.length>18?c.titulo.substring(0,18)+'…':c.titulo,prom,apr,tipo:c.tipo_codigo};
+  }).filter(x=>x.prom!==null);
+
+  return`<div class="plan-block">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span style="font-size:12px;color:#888">Avance 2026</span><span style="font-size:15px;font-weight:600;color:#1D9E75">${pct}%</span></div>
+    <div class="progress-bar" style="height:6px;margin-bottom:12px"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:7px">
+      <div class="stat"><div class="stat-num ok">${ok}</div><div class="stat-lbl">Realizadas</div></div>
+      <div class="stat"><div class="stat-num pend">${pendientes}</div><div class="stat-lbl">Por realizar</div></div>
+      <div class="stat"><div class="stat-num miss">${vencidas}</div><div class="stat-lbl">Vencidas</div></div>
+      <div class="stat"><div class="stat-num">${total}</div><div class="stat-lbl">Total</div></div>
+    </div>
+  </div>
+  <div class="plan-block"><div class="plan-block-title">Ejecución general</div>
+    <div class="detail-row"><span class="detail-key">Horas realizadas</span><span class="detail-val">${horas} hs</span></div>
+    <div class="detail-row"><span class="detail-key">Asistentes completaron</span><span class="detail-val">${totalComp} / ${totalEsp} (${pctA}%)</span></div>
+    <div class="detail-row"><span class="detail-key">UNs</span><span class="detail-val">${uns.length}</span></div>
+    <div class="detail-row"><span class="detail-key">Sectores</span><span class="detail-val">${sectores.length}</span></div>
+  </div>
+  <div class="plan-block">
+    <div class="plan-block-title" style="margin-bottom:12px">Evolución de cumplimiento mensual</div>
+    <canvas id="chart-linea" height="180"></canvas>
+  </div>
+  ${evalData.length?`<div class="plan-block">
+    <div class="plan-block-title" style="margin-bottom:12px">Efectividad de evaluaciones</div>
+    <canvas id="chart-eval" height="${Math.max(160,evalData.length*44)}"></canvas>
+  </div>`:''}
+  <div class="plan-block"><div class="plan-block-title">Por tipo</div>${tipoRows}</div>
+  <div class="plan-block"><div class="plan-block-title">Por bimestre</div>${BIMESTRES.map(b=>{
+    const g=caps.filter(c=>c.bimestre===b);
+    const r=g.filter(c=>c.estado==='Realizada').length;
+    const p=g.length?Math.round(r/g.length*100):0;
+    return`<div class="plan-row-item" style="cursor:default"><span class="plan-item-name">${b.split('(')[0].trim()}</span><span style="font-size:10px;color:#999;margin-right:4px">${r}/${g.length}</span><div class="mini-bar"><div class="mini-fill ${p>=75?'':p>=40?'warn':'danger'}" style="width:${p}%"></div></div><span style="font-size:11px;font-weight:600;min-width:28px;text-align:right">${p}%</span></div>`;
+  }).join('')}</div>
+  <span id="chart-data-linea" style="display:none">${JSON.stringify(dataMeses)}</span>
+  <span id="chart-data-eval" style="display:none">${JSON.stringify(evalData)}</span>`;
+  setTimeout(renderCharts, 100);
+}
+
+function renderConfig(){
+  if(!isAdmin())return'';
+  const unTags=uns.map(u=>`<div class="tag">${esc(u.nombre)}<span class="tag-del" onclick="delUN(${u.id},'${esc(u.nombre)}')">×</span></div>`).join('');
+  const secTags=sectores.map(s=>`<div class="tag" style="border-radius:8px;flex-direction:column;align-items:flex-start;padding:4px 9px"><div style="display:flex;align-items:center;gap:4px;width:100%"><span style="font-size:11px;flex:1">${esc(s.nombre)}</span><span class="tag-del" onclick="delSector(${s.id},'${esc(s.nombre)}')">×</span></div><span style="font-size:10px;color:#999">${esc(s.un)}</span></div>`).join('');
+  const tipoRows=tipos.map(t=>`<div class="plan-row-item" style="cursor:default">${tipoBadge(t.codigo)}<span class="plan-item-name" style="margin-left:6px">${t.nombre}</span><div style="display:flex;gap:4px">${t.tiene_evaluacion?'<span class="badge realizada" style="font-size:10px">Eval</span>':''}${t.tiene_repositorio?'<span class="badge programada" style="font-size:10px">Repo</span>':''}</div></div>`).join('');
+  return`<div class="config-section"><div class="config-title">Unidades de negocio<button class="btn-green" style="font-size:11px;padding:4px 9px" onclick="addUN()">+ Agregar</button></div><div class="tag-list">${unTags}</div></div>
+  <div class="config-section"><div class="config-title">Sectores<button class="btn-green" style="font-size:11px;padding:4px 9px" onclick="addSector()">+ Agregar</button></div><div class="tag-list">${secTags}</div></div>
+  <div class="config-section"><div class="config-title">Tipos de capacitación<button class="btn-green" style="font-size:11px;padding:4px 9px" onclick="addTipo()">+ Nuevo tipo</button></div>${tipoRows}</div>
+  <div class="config-section">
+    <div class="config-title">Importar / Exportar plan</div>
+    <p style="font-size:12px;color:#777;margin-bottom:10px">Cargá todas las capacitaciones de una vez desde Excel, o exportá el plan actual.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="btn-sm green" onclick="exportPlantillaCaps()">📥 Plantilla Excel</button>
+      <button class="btn-sm blue" onclick="exportPlanActual()">📤 Exportar plan</button>
+      <label class="upload-label">📂 Importar Excel<input type="file" accept=".xlsx,.xls" style="display:none" onchange="importarCaps(event)"></label>
+    </div>
+    <div style="background:#FAEEDA;border-radius:8px;padding:10px;font-size:11px;line-height:1.8;color:#854F0B">
+      <strong>Columnas requeridas:</strong><br>
+      <strong>codigo_redmine</strong> — ej: #35167 (identificador único)<br>
+      <strong>titulo *</strong> — nombre de la capacitación<br>
+      <strong>tipo_codigo *</strong> — REMO, SST, SALUD, AMBIENTE, CALIFICACION, INDUCCION<br>
+      <strong>un</strong> — Unidad de Negocio · <strong>area</strong> — tema<br>
+      <strong>fecha</strong> — DD/MM/AAAA · <strong>bimestre</strong> — número 1 al 6<br>
+      <strong>participantes_esperados</strong> · <strong>duracion</strong> (hs)<br>
+      <strong>instructor</strong> · <strong>estado</strong> · <strong>nota_aprobacion</strong> · <strong>obs</strong>
+    </div>
+  </div>
+  <div class="config-section"><div class="config-title">Formato Excel de asistentes</div>
+    <div style="background:#f4f4f2;border-radius:8px;padding:10px;font-size:11px;line-height:2;color:#444">
+      <div><strong>legajo</strong> — número de legajo</div><div><strong>nombre</strong> — nombre y apellido</div>
+      <div><strong>un</strong> — Unidad de Negocio</div><div><strong>sector</strong> — sector</div>
+      <div><strong>completo</strong> — SI o NO</div>
+      <div><strong>nota</strong> — del 1 al 10 (solo SST y Salud)</div>
+    </div>
+  </div>`;
+}
+
+function renderUsuarios(){
+  if(!isAdmin())return'';
+  let html=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="font-size:12px;font-weight:600">${usuarios.length} usuarios</span><button class="btn-green" onclick="openNewUsuario()">+ Nuevo usuario</button></div>`;
+  return html+usuarios.map(u=>{
+    const av=(u.nombre||'?').charAt(0).toUpperCase();
+    const meta=[u.email,u.un?`UN: ${u.un}`:'',u.sector?`Sector: ${u.sector}`:''].filter(Boolean).join(' · ');
+    return`<div class="user-card">
+      <div class="user-avatar" style="${u.rol==='admin'?'background:#EEEDFE;color:#3C3489':'background:#f4f4f2;color:#555'}">${av}</div>
+      <div class="user-card-info"><div class="user-card-name">${esc(u.nombre)} ${!u.activo?'<span style="color:#aaa;font-weight:400;font-size:10px">(inactivo)</span>':''}</div><div class="user-card-meta">${esc(meta)}</div></div>
+      <div style="display:flex;gap:5px;flex-shrink:0">
+        <span class="badge ${u.rol==='admin'?'programada':'pendiente'}">${u.rol==='admin'?'Admin':'Visor'}</span>
+        <button class="btn-sm" onclick="editUsuario(${u.id})">✎</button>
+        ${u.id!==currentUser.id?`<button class="btn-sm ${u.activo?'red':'green'}" onclick="toggleUsuario(${u.id},${!u.activo})">${u.activo?'🚫':'✓'}</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// DETALLE
+function openDetail(id){buildDetail(id);}
+
+function buildDetail(id){
+  const c=caps.find(x=>x.id===id);if(!c)return;
+  const t=getTipo(c.tipo_codigo);
+  const a=getA(id),comp=a.filter(x=>x.completo).length,esp=c.participantes_esperados||0;
+  const pct=esp?Math.round(comp/esp*100):0;
+  const falt=a.filter(x=>!x.completo);
+  const faltantesReal=Math.max(0,(c.participantes_esperados||0)-comp);
+  const nota_aprobacion=c.nota_aprobacion||6;
+
+  // tabla asistentes
+  const hasNota=t.tiene_evaluacion;
+  const tblRows=a.map(x=>{
+    const notaHtml=hasNota?(x.nota!=null?`<span class="nota-chip ${x.nota>=nota_aprobacion?'nota-ok':'nota-fail'}">${x.nota}</span>`:'<span style="color:#bbb">—</span>'):'';
+    const delCell=canEdit()?`<td><button class="del-btn" onclick="deleteA(${x.id},${id})">×</button></td>`:"";const notaCell=hasNota?`<td>${notaHtml}</td>`:"";return`<tr><td>${esc(x.legajo)}</td><td>${esc(x.nombre)}</td><td style="font-size:10px">${esc(x.sector||'')}</td><td><span class="badge ${x.completo?'realizada':'pendiente'}">${x.completo?'Sí':'No'}</span></td>${notaCell}${delCell}</tr>`;
+  }).join('');
+  const colNota=hasNota?'<th style="width:40px">Nota</th>':'';
+  const colDel=canEdit()?'<th style="width:24px"></th>':'';
+  const tbl=a.length?`<div style="overflow-x:auto;margin-top:6px"><table class="legajo-table"><thead><tr><th style="width:52px">Legajo</th><th>Nombre</th><th style="width:75px">Sector</th><th style="width:45px">Comp.</th>${colNota}${colDel}</tr></thead><tbody>${tblRows}</tbody></table></div>`:`<div style="background:#f4f4f2;border-radius:8px;padding:10px;text-align:center;font-size:11px;color:#888;margin-top:6px">${canEdit()?'Sin asistentes. Importá desde Excel.':'Sin asistentes registrados.'}</div>`;
+
+  // repositorio
+  let repoHtml='';
+  if(t.tiene_repositorio){
+    const mats=getMat(id);
+    const matItems=mats.length?mats.map(m=>`<div class="material-item">
+      <span class="material-icon">${m.tipo==='link'?'🔗':'📄'}</span>
+      <div class="material-info"><div class="material-name">${esc(m.nombre)}</div><div class="material-meta">${m.tipo==='link'?`<a href="${esc(m.url)}" target="_blank" style="color:#185FA5">${esc(m.url).substring(0,40)}...</a>`:m.tipo}</div></div>
+      <div class="material-actions">
+        ${m.tipo==='link'?`<button class="btn-sm blue" onclick="window.open('${esc(m.url)}','_blank')">Abrir</button>`:''}
+        ${canEdit()?`<button class="btn-sm red" onclick="delMaterial(${m.id},${id})">×</button>`:''}
+      </div>
+    </div>`).join(''):'<p style="font-size:11px;color:#bbb;margin-top:4px">Sin materiales cargados.</p>';
+    const addMatBtn=canEdit()?`<button class="btn-sm green" onclick="openAddMaterial(${id})">+ Material</button>`:'';
+    repoHtml=`<div class="modal-section">
+      <div style="display:flex;align-items:center;justify-content:space-between" class="modal-section-title"><span>Repositorio de materiales</span>${addMatBtn}</div>
+      ${matItems}
+    </div>`;
+  }
+
+  // evaluacion
+  let evalHtml='';
+  if(t.tiene_evaluacion){
+    const ev=getEval(id);
+    if(ev){
+      const pqs=preguntas.filter(p=>p.evaluacion_id===ev.id);
+      const evalLink=`${window.location.origin}${window.location.pathname}?eval=${ev.id}`;
+      evalHtml=`<div class="modal-section">
+        <div style="display:flex;align-items:center;justify-content:space-between" class="modal-section-title">
+          <span>Evaluación de comprensión</span>
+          ${canEdit()?`<div style="display:flex;gap:4px"><button class="btn-sm ${ev.activa?'red':'green'}" onclick="toggleEval(${ev.id},${!ev.activa},${id})">${ev.activa?'Desactivar':'Activar'}</button><button class="btn-sm blue" onclick="openEditEval(${ev.id},${id})">Editar</button></div>`:''}
+        </div>
+        <div class="eval-card">
+          <div class="eval-title">${esc(ev.titulo)}</div>
+          <div class="eval-meta">${pqs.length} preguntas · Estado: <strong style="color:${ev.activa?'#1D9E75':'#888'}">${ev.activa?'Activa':'Inactiva'}</strong></div>
+          ${ev.activa?`<div style="background:#E1F5EE;border-radius:7px;padding:8px 10px;font-size:11px">
+            <div style="font-weight:600;color:#085041;margin-bottom:3px">Link para participantes:</div>
+            <div style="color:#185FA5;word-break:break-all;font-size:11px">${evalLink}</div>
+            <button class="btn-sm blue" style="margin-top:6px" onclick="navigator.clipboard.writeText('${evalLink}').then(()=>toast('Link copiado'))">Copiar link</button>
+          </div>`:'<p style="font-size:11px;color:#888">Activá la evaluación para generar el link para los participantes.</p>'}
+        </div>
+      </div>`;
+    }else if(canEdit()){
+      evalHtml=`<div class="modal-section">
+        <div class="modal-section-title">Evaluación de comprensión</div>
+        <div style="text-align:center;padding:12px"><p style="font-size:12px;color:#888;margin-bottom:8px">Esta capacitación no tiene evaluación creada.</p>
+        <button class="btn-sm green" onclick="openNewEval(${id})">+ Crear evaluación</button></div>
+      </div>`;
+    }
+  }
+
+  // estadisticas nota
+  let notaStatsHtml='';
+  if(hasNota&&a.filter(x=>x.nota!=null).length>0){
+    const conNota=a.filter(x=>x.nota!=null);
+    const aprobados=conNota.filter(x=>x.nota>=nota_aprobacion).length;
+    const promedio=(conNota.reduce((s,x)=>s+x.nota,0)/conNota.length).toFixed(1);
+    notaStatsHtml=`<div class="detail-row"><span class="detail-key">Nota promedio</span><span class="detail-val">${promedio}/10</span></div>
+    <div class="detail-row"><span class="detail-key">Aprobaron (≥${nota_aprobacion})</span><span class="detail-val">${aprobados}/${conNota.length}</span></div>`;
+  }
+
+  const adminBtns=canEdit()?`<div style="display:flex;gap:5px;flex-shrink:0"><button class="btn-del" onclick="deleteCap(${c.id})">🗑</button><button class="btn-green" onclick="openEdit(${c.id})">Editar</button></div>`:'';
+  const exportBtn=faltantesReal>0?`<button class="btn-export" onclick="exportFalt(${id})">📥 Faltantes (${faltantesReal})</button>`:'';
+  const importBtn=canEdit()?`<label class="upload-label">📂 Excel<input type="file" accept=".xlsx,.xls" style="display:none" onchange="importExcel(event,${id})"></label>`:'';
+  const forzarBtn=canEdit()?`<button class="btn-sm blue" onclick="openForzarCumplimiento(${id})" title="Registrar asistentes en papel">✍ Papel</button>`:'';
+
+  showModal(`<div class="modal-handle"></div>
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:12px">
+      <div style="flex:1">${tipoBadge(c.tipo_codigo)}<div style="font-size:14px;font-weight:600;color:#111;margin:5px 0">${esc(c.titulo)}</div><span class="badge ${(c.estado||'').toLowerCase()}">${c.estado}</span>${c.bimestre?`<span class="chip-bim" style="margin-left:5px">${c.bimestre}</span>`:''}</div>
+      ${adminBtns}
+    </div>
+    <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:11px;color:#888;margin-bottom:3px"><span>Asistencia</span><span>${pct}%</span></div><div class="progress-bar" style="height:5px"><div class="progress-fill ${sFill(c.estado,pct)}" style="width:${pct}%"></div></div></div>
+    <div class="modal-section">
+      <div class="modal-section-title">Información</div>
+      ${c.codigo_redmine?`<div class="detail-row"><span class="detail-key">Redmine</span><span class="detail-val" style="color:#185FA5;font-weight:600">${esc(c.codigo_redmine)}</span></div>`:''}
+      ${c.un?`<div class="detail-row"><span class="detail-key">UN</span><span class="detail-val">${esc(c.un)}</span></div>`:''}
+      <div class="detail-row"><span class="detail-key">Área</span><span class="detail-val">${esc(c.area||'')}</span></div>
+      <div class="detail-row"><span class="detail-key">Fecha</span><span class="detail-val">${fmtF(c.fecha)}</span></div>
+      <div class="detail-row"><span class="detail-key">Duración</span><span class="detail-val">${c.duracion} hs</span></div>
+      <div class="detail-row"><span class="detail-key">Esperados</span><span class="detail-val">${esp}</span></div>
+      <div class="detail-row"><span class="detail-key">Completaron</span><span class="detail-val">${comp} (${pct}%)</span></div>
+      <div class="detail-row"><span class="detail-key">Faltantes</span><span class="detail-val" style="color:${faltantesReal>0?'#BA7517':'#0F6E56'}">${faltantesReal} ${faltantesReal>0?'personas':'✓'}</span></div>
+      ${hasNota?`<div class="detail-row"><span class="detail-key">Nota aprobación</span><span class="detail-val">≥ ${nota_aprobacion}</span></div>`:''}
+      ${notaStatsHtml}
+      <div class="detail-row"><span class="detail-key">Instructor</span><span class="detail-val">${esc(c.instructor||'—')}</span></div>
+      ${c.obs?`<div class="detail-row"><span class="detail-key">Obs.</span><span class="detail-val" style="font-size:11px">${esc(c.obs)}</span></div>`:''}
+    </div>
+    ${repoHtml}
+    ${evalHtml}
+    <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0 4px;flex-wrap:wrap;gap:6px">
+      <div class="modal-section-title" style="margin:0">Asistentes (${a.length})</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap">${exportBtn}${forzarBtn}${importBtn}</div>
+    </div>
+    ${tbl}
+    <button class="btn-sec" style="width:100%;margin-top:14px" onclick="closeModal()">Cerrar</button>`);
+}
+
+// MATERIALES
+async function openAddMaterial(capId){
+  showModal(`<div class="modal-handle"></div>
+    <div style="font-size:14px;font-weight:600;color:#111;margin-bottom:12px">Agregar material</div>
+    <div class="form-group"><label class="form-label">Tipo</label>
+      <select class="form-input" id="mat-tipo" onchange="toggleMatTipo()">
+        <option value="link">Link / URL</option>
+        <option value="pdf">PDF (link a Drive/OneDrive)</option>
+        <option value="video">Video (YouTube/Vimeo)</option>
+        <option value="otro">Otro</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Nombre del material *</label><input class="form-input" id="mat-nombre" placeholder="Ej: Presentación SST 2026"></div>
+    <div class="form-group"><label class="form-label">URL / Link *</label><input class="form-input" id="mat-url" placeholder="https://..."></div>
+    <p style="font-size:11px;color:#888;margin-top:-6px">Para archivos, subílos a Google Drive o OneDrive y pegá el link de compartir.</p>
+    <div class="btn-row"><button class="btn-sec" onclick="buildDetail(${capId})">Cancelar</button><button class="btn-prim" onclick="saveMaterial(${capId})">Agregar</button></div>`);
+}
+
+async function saveMaterial(capId){
+  const tipo=document.getElementById('mat-tipo').value;
+  const nombre=document.getElementById('mat-nombre').value.trim();
+  const url=document.getElementById('mat-url').value.trim();
+  if(!nombre||!url){alert('Nombre y URL son obligatorios');return;}
+  try{
+    const r=await api('POST','materiales',{capacitacion_id:capId,tipo,nombre,url},'');
+    const nv=Array.isArray(r)?r[0]:r;if(nv)materiales.push(nv);
+    toast('Material agregado');buildDetail(capId);
+  }catch(e){toast('Error al guardar');}
+}
+
+async function delMaterial(matId,capId){
+  if(!confirm('¿Eliminar este material?'))return;
+  try{
+    await api('DELETE','materiales','',`?id=eq.${matId}`);
+    materiales=materiales.filter(m=>m.id!==matId);
+    toast('Material eliminado');buildDetail(capId);
+  }catch(e){toast('Error');}
+}
+
+// EVALUACIONES
+function openNewEval(capId){
+  showModal(`<div class="modal-handle"></div>
+    <div style="font-size:14px;font-weight:600;color:#111;margin-bottom:12px">Nueva evaluación de comprensión</div>
+    <div class="form-group"><label class="form-label">Título *</label><input class="form-input" id="ev-titulo" placeholder="Ej: Evaluación SST — Incendios"></div>
+    <div class="form-group"><label class="form-label">Descripción (opcional)</label><textarea class="form-input" id="ev-desc" rows="2" placeholder="Instrucciones para los participantes..."></textarea></div>
+    <div class="btn-row"><button class="btn-sec" onclick="closeModal()">Cancelar</button><button class="btn-prim" onclick="saveNewEval(${capId})">Crear y agregar preguntas</button></div>`);
+}
+
+async function saveNewEval(capId){
+  const titulo=document.getElementById('ev-titulo').value.trim();
+  if(!titulo){alert('El título es obligatorio');return;}
+  const desc=document.getElementById('ev-desc').value.trim();
+  try{
+    const r=await api('POST','evaluaciones',{capacitacion_id:capId,titulo,descripcion:desc,activa:false},'');
+    const nv=Array.isArray(r)?r[0]:r;if(nv)evaluaciones.push(nv);
+    toast('Evaluación creada');openEditEval(nv.id,capId);
+  }catch(e){toast('Error al crear');}
+}
+
+function openEditEval(evalId,capId){
+  const ev=evaluaciones.find(e=>e.id===evalId);if(!ev)return;
+  const pqs=preguntas.filter(p=>p.evaluacion_id===evalId);
+  let pqsHtml=pqs.map((p,i)=>{
+    const opts=p.opciones||[];
+    return`<div class="pregunta-item">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div class="pregunta-num">Pregunta ${i+1}</div>
+        <button class="btn-sm red" onclick="delPregunta(${p.id},${evalId},${capId})">×</button>
+      </div>
+      <div class="pregunta-texto">${esc(p.pregunta)}</div>
+      ${opts.map((o,j)=>`<div style="font-size:11px;padding:3px 6px;border-radius:5px;margin-bottom:3px;background:${j===p.correcta?'#E1F5EE':'#f4f4f2'};color:${j===p.correcta?'#085041':'#555'}">${j===p.correcta?'✓ ':''}${esc(o)}</div>`).join('')}
+    </div>`;
+  }).join('');
+  showModal(`<div class="modal-handle"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div style="font-size:14px;font-weight:600;color:#111">${esc(ev.titulo)}</div>
+      <button class="btn-sec" style="padding:6px 10px;font-size:12px" onclick="buildDetail(${capId})">← Volver</button>
+    </div>
+    <div style="font-size:11px;color:#888;margin-bottom:10px">${pqs.length} preguntas · ${pqs.length<5?`<span style="color:#BA7517">Mínimo 5 preguntas recomendadas</span>`:'Ok'}</div>
+    ${pqsHtml}
+    <div style="background:#f4f4f2;border-radius:10px;padding:12px;margin-top:8px">
+      <div style="font-size:12px;font-weight:600;color:#111;margin-bottom:8px">Agregar pregunta</div>
+      <div class="form-group"><label class="form-label">Pregunta *</label><input class="form-input" id="pq-texto" placeholder="¿Cuál es el procedimiento correcto?"></div>
+      <div class="form-group"><label class="form-label">Opción A *</label><input class="form-input" id="pq-a" placeholder="Primera opción"></div>
+      <div class="form-group"><label class="form-label">Opción B *</label><input class="form-input" id="pq-b" placeholder="Segunda opción"></div>
+      <div class="form-group"><label class="form-label">Opción C</label><input class="form-input" id="pq-c" placeholder="Tercera opción (opcional)"></div>
+      <div class="form-group"><label class="form-label">Opción D</label><input class="form-input" id="pq-d" placeholder="Cuarta opción (opcional)"></div>
+      <div class="form-group"><label class="form-label">Respuesta correcta *</label>
+        <select class="form-input" id="pq-correcta">
+          <option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option>
+        </select>
+      </div>
+      <button class="btn-prim" onclick="addPregunta(${evalId},${capId})">Agregar pregunta</button>
+    </div>
+    <button class="btn-sec" style="width:100%;margin-top:10px" onclick="buildDetail(${capId})">Listo</button>`);
+}
+
+async function addPregunta(evalId,capId){
+  const texto=document.getElementById('pq-texto').value.trim();
+  const a=document.getElementById('pq-a').value.trim();
+  const b=document.getElementById('pq-b').value.trim();
+  const c=document.getElementById('pq-c').value.trim();
+  const d=document.getElementById('pq-d').value.trim();
+  const correcta=parseInt(document.getElementById('pq-correcta').value);
+  if(!texto||!a||!b){alert('La pregunta y al menos dos opciones son obligatorias');return;}
+  const opciones=[a,b];
+  if(c)opciones.push(c);if(d)opciones.push(d);
+  const orden=preguntas.filter(p=>p.evaluacion_id===evalId).length;
+  try{
+    const r=await api('POST','preguntas_evaluacion',{evaluacion_id:evalId,pregunta:texto,opciones,correcta,orden},'');
+    const nv=Array.isArray(r)?r[0]:r;if(nv)preguntas.push(nv);
+    toast('Pregunta agregada');openEditEval(evalId,capId);
+  }catch(e){toast('Error');}
+}
+
+async function delPregunta(pqId,evalId,capId){
+  if(!confirm('¿Eliminar esta pregunta?'))return;
+  try{
+    await api('DELETE','preguntas_evaluacion','',`?id=eq.${pqId}`);
+    preguntas=preguntas.filter(p=>p.id!==pqId);
+    toast('Pregunta eliminada');openEditEval(evalId,capId);
+  }catch(e){toast('Error');}
+}
+
+async function toggleEval(evalId,nuevoEstado,capId){
+  try{
+    await api('PATCH','evaluaciones',{activa:nuevoEstado},`?id=eq.${evalId}`);
+    const i=evaluaciones.findIndex(e=>e.id===evalId);if(i>=0)evaluaciones[i].activa=nuevoEstado;
+    toast(nuevoEstado?'Evaluación activada — link disponible':'Evaluación desactivada');
+    buildDetail(capId);
+  }catch(e){toast('Error');}
+}
+
+// FORMULARIO PUBLICO DE EVALUACION
+function renderEvalPublica(evalId){
+  const ev=evaluaciones.find(e=>e.id===evalId);
+  if(!ev){document.body.innerHTML='<div class="eval-public-wrap"><div class="eval-public-card"><p style="text-align:center;color:#888;padding:40px">Evaluación no encontrada.</p></div></div>';return;}
+  if(!ev.activa){document.body.innerHTML='<div class="eval-public-wrap"><div class="eval-public-card"><p style="text-align:center;color:#888;padding:40px">Esta evaluación no está disponible en este momento.</p></div></div>';return;}
+  const cap=caps.find(c=>c.id===ev.capacitacion_id);
+  const pqs=preguntas.filter(p=>p.evaluacion_id===evalId);
+  if(!pqs.length){document.body.innerHTML='<div class="eval-public-wrap"><div class="eval-public-card"><p style="text-align:center;color:#888;padding:40px">Esta evaluación aún no tiene preguntas.</p></div></div>';return;}
+  const pqsHtml=pqs.map((p,i)=>{
+    const opts=p.opciones||[];
+    const letras=['A','B','C','D'];
+    return`<div class="pregunta-item">
+      <div class="pregunta-num">Pregunta ${i+1} de ${pqs.length}</div>
+      <div class="pregunta-texto">${esc(p.pregunta)}</div>
+      ${opts.map((o,j)=>`<label class="opcion-label" id="opt-${p.id}-${j}">
+        <input class="opcion-radio" type="radio" name="pq-${p.id}" value="${j}" onchange="selectOpcion(${p.id},${j},${opts.length})">
+        <span><strong>${letras[j]}.</strong> ${esc(o)}</span>
+      </label>`).join('')}
+    </div>`;
+  }).join('');
+  document.body.innerHTML=`<div class="eval-public-wrap">
+    <div class="eval-public-card">
+      <div style="margin-bottom:16px">
+        ${cap?tipoBadge(cap.tipo_codigo):''}
+        <div style="font-size:16px;font-weight:600;color:#111;margin:6px 0">${esc(ev.titulo)}</div>
+        ${cap?`<div style="font-size:12px;color:#777">${esc(cap.titulo)}</div>`:''}
+        ${ev.descripcion?`<div style="font-size:12px;color:#555;margin-top:6px;padding:8px;background:#f4f4f2;border-radius:7px">${esc(ev.descripcion)}</div>`:''}
+      </div>
+      <div style="background:#FAEEDA;border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:12px;color:#854F0B">
+        <strong>Datos del participante</strong>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+          <div><label class="form-label">Legajo *</label><input class="form-input" id="pub-legajo" placeholder="Ej: 10001"></div>
+          <div><label class="form-label">Nombre *</label><input class="form-input" id="pub-nombre" placeholder="Nombre completo"></div>
+        </div>
+      </div>
+      ${pqsHtml}
+      <button class="btn-prim" style="width:100%;margin-top:16px" onclick="submitEval(${evalId},${pqs.length})">Enviar respuestas</button>
+    </div>
+  </div>`;
+}
+
+function selectOpcion(pqId,val,total){
+  for(let i=0;i<total;i++){
+    const el=document.getElementById(`opt-${pqId}-${i}`);
+    if(el) el.classList.toggle('selected',i===val);
+  }
+}
+
+async function submitEval(evalId,totalPqs){
+  const legajo=document.getElementById('pub-legajo').value.trim();
+  const nombre=document.getElementById('pub-nombre').value.trim();
+  if(!legajo||!nombre){alert('Ingresá tu legajo y nombre para continuar');return;}
+  const pqs=preguntas.filter(p=>p.evaluacion_id===evalId);
+  let correctas=0;
+  const respuestas={};
+  for(const p of pqs){
+    const sel=document.querySelector(`input[name="pq-${p.id}"]:checked`);
+    if(!sel){alert('Respondé todas las preguntas antes de enviar');return;}
+    const val=parseInt(sel.value);
+    respuestas[p.id]=val;
+    if(val===p.correcta)correctas++;
+  }
+  const puntaje=Math.round(correctas/pqs.length*10*10)/10;
+  try{
+    await api('POST','respuestas_evaluacion',{evaluacion_id:evalId,legajo,nombre,respuestas,puntaje},'');
+    const ev=evaluaciones.find(e=>e.id===evalId);
+    const cap=caps.find(c=>c.id===(ev?ev.capacitacion_id:null));
+    const nota_aprobacion=cap?(cap.nota_aprobacion||6):6;
+    const aprobado=puntaje>=nota_aprobacion;
+    // Auto-registrar como asistente si completó la evaluación
+    if(cap){
+      try{
+        const existing=await fetch(`${SUPA_URL}/rest/v1/asistentes?capacitacion_id=eq.${cap.id}&legajo=eq.${encodeURIComponent(legajo)}`,{headers:H});
+        const existingData=await existing.json();
+        if(!existingData||!existingData.length){
+          await api('POST','asistentes',{capacitacion_id:cap.id,legajo,nombre,completo:true,nota:puntaje,un:'',sector:''},'');
+        }else{
+          await api('PATCH','asistentes',{completo:true,nota:puntaje},`?capacitacion_id=eq.${cap.id}&legajo=eq.${encodeURIComponent(legajo)}`);
+        }
+      }catch(regErr){console.warn('No se pudo registrar asistencia automática',regErr);}
+    }
+    document.body.innerHTML=`<div class="eval-public-wrap">
+      <div class="eval-public-card">
+        <div class="result-card">
+          <div style="font-size:14px;color:#777">Resultado de ${esc(nombre)}</div>
+          <div class="result-score ${aprobado?'ok':'fail'}">${puntaje}/10</div>
+          <div style="font-size:15px;font-weight:600;color:${aprobado?'#1D9E75':'#E24B4A'};margin-bottom:8px">${aprobado?'✓ Aprobado':'✗ Desaprobado'}</div>
+          <div style="font-size:13px;color:#777">${correctas} de ${pqs.length} respuestas correctas</div>
+          <div style="margin-top:16px;font-size:12px;color:#888">Tus respuestas fueron registradas correctamente.</div>
+        </div>
+      </div>
+    </div>`;
+  }catch(e){alert('Error al enviar. Intentá de nuevo.');}
+}
+
+// CRUD CAPS
+async function deleteA(aid,capId){
+  if(!canEdit()||!confirm('¿Eliminar este participante?'))return;
+  try{await api('DELETE','asistentes','',`?id=eq.${aid}`);asistentes=asistentes.filter(a=>a.id!==aid);toast('Eliminado');buildDetail(capId);renderContent();}catch(e){toast('Error');}
+}
+
+function exportFalt(capId){
+  const c=caps.find(x=>x.id===capId);if(!c)return;
+  const falt=getA(capId).filter(a=>!a.completo);
+  if(!falt.length){toast('No hay faltantes');return;}
+  const rows=falt.map(a=>({'Legajo':a.legajo,'Nombre':a.nombre,'UN':a.un||'','Sector':a.sector||'','Estado':'Pendiente','Capacitación':c.titulo,'Tipo':c.tipo_codigo||'','Fecha':c.fecha||'','Bimestre':c.bimestre||''}));
+  const wb=XLSX.utils.book_new();const ws=XLSX.utils.json_to_sheet(rows);
+  XLSX.utils.book_append_sheet(wb,ws,'Faltantes');
+  XLSX.writeFile(wb,`faltantes_${c.titulo.replace(/[^a-z0-9]/gi,'_').toLowerCase()}.xlsx`);
+  toast('Excel descargado');
+}
+
+async function importExcel(event,capId){
+  if(!canEdit()){toast('Sin permisos');return;}
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=async function(e){
+    try{
+      const wb=XLSX.read(e.target.result,{type:'array'});
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+      const nuevos=rows.map(r=>({
+        capacitacion_id:capId,
+        legajo:String(r.legajo||r.Legajo||r.LEGAJO||'').trim(),
+        nombre:String(r.nombre||r.Nombre||r.NOMBRE||'').trim(),
+        un:String(r.un||r.UN||r['Unidad de Negocio']||'').trim(),
+        sector:String(r.sector||r.Sector||r.SECTOR||'').trim(),
+        completo:['si','sí','yes','1','true','x'].includes(String(r.completo||r.Completo||r.COMPLETO||'').toLowerCase().trim()),
+        nota:parseFloat(r.nota||r.Nota||r.NOTA||'')||null
+      })).filter(r=>r.legajo);
+      if(!nuevos.length){alert('No se encontraron registros con columna "legajo".');return;}
+      setSyncStatus('syncing');toast('Importando...',10000);
+      await api('DELETE','asistentes','',`?capacitacion_id=eq.${capId}`);
+      asistentes=asistentes.filter(a=>a.capacitacion_id!==capId);
+      const ins=await api('POST','asistentes',nuevos,'');
+      if(ins)asistentes=[...asistentes,...(Array.isArray(ins)?ins:[ins])];
+      for(const nombre of [...new Set(nuevos.map(a=>a.un).filter(Boolean))]){
+        if(!uns.find(u=>u.nombre===nombre)){const r=await api('POST','unidades_negocio',{nombre},'');if(r)uns.push(Array.isArray(r)?r[0]:r);}
+      }
+      const pairs=[...new Map(nuevos.filter(a=>a.sector&&a.un).map(a=>[`${a.sector}|${a.un}`,{nombre:a.sector,un:a.un}])).values()];
+      for(const s of pairs){if(!sectores.find(x=>x.nombre===s.nombre&&x.un===s.un)){const r=await api('POST','sectores',s,'');if(r)sectores.push(Array.isArray(r)?r[0]:r);}}
+      const capObj=caps.find(c=>c.id===capId);
+      if(capObj&&(capObj.estado==='Programada'||capObj.estado==='Pendiente')&&nuevos.filter(a=>a.completo).length>0){
+        await api('PATCH','capacitaciones',{estado:'Realizada'},`?id=eq.${capId}`);capObj.estado='Realizada';
+      }
+      setSyncStatus('ok');populateFilters();renderContent();buildDetail(capId);
+      toast(`${nuevos.length} participantes importados`);
+    }catch(err){setSyncStatus('error');alert('Error al importar: '+err.message);}
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function openNewCap(){if(!canEdit()){toast('Sin permisos');return;}showForm(null);}
+function openEdit(id){if(!canEdit())return;showForm(caps.find(x=>x.id===id));}
+
+function showForm(c){
+  const tipoOpts=tipos.map(t=>`<option value="${t.codigo}"${c&&c.tipo_codigo===t.codigo?' selected':''}>${t.codigo} — ${t.nombre}</option>`).join('');
+  const bOpts=BIMESTRES.map(b=>`<option${c&&c.bimestre===b?' selected':''}>${b}</option>`).join('');
+  const eOpts=['Programada','Pendiente','Realizada','Vencida'].map(e=>`<option${c&&c.estado===e?' selected':''}>${e}</option>`).join('');
+  showModal(`<div class="modal-handle"></div>
+    <div style="font-size:14px;font-weight:600;color:#111;margin-bottom:12px">${c?'Editar capacitación':'Nueva capacitación'}</div>
+    <div class="form-group"><label class="form-label">Tipo de capacitación *</label><select class="form-input" id="f-tipo">${tipoOpts}</select></div>
+    <div class="form-group"><label class="form-label">Título *</label><input class="form-input" id="f-tit" value="${c?esc(c.titulo):''}" placeholder="Nombre de la capacitación"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Área / Tema</label><input class="form-input" id="f-area" value="${c?esc(c.area||''):''}" placeholder="Ej: Incendios"></div>
+      <div class="form-group"><label class="form-label">Estado</label><select class="form-input" id="f-est">${eOpts}</select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Fecha</label><input class="form-input" id="f-fecha" type="date" value="${c?c.fecha:''}"></div>
+      <div class="form-group"><label class="form-label">Bimestre</label><select class="form-input" id="f-bim">${bOpts}</select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Duración (hs)</label><input class="form-input" id="f-dur" type="number" min="0.5" step="0.5" value="${c?c.duracion:4}"></div>
+      <div class="form-group"><label class="form-label">Participantes esperados</label><input class="form-input" id="f-par" type="number" min="1" value="${c?c.participantes_esperados:10}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Instructor</label><input class="form-input" id="f-inst" value="${c?esc(c.instructor||''):''}" placeholder="Nombre"></div>
+      <div class="form-group"><label class="form-label">Nota mínima aprobación</label><input class="form-input" id="f-nota" type="number" min="1" max="10" step="0.5" value="${c?c.nota_aprobacion:6}"></div>
+    </div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Código Redmine</label><input class="form-input" id="f-redmine" value="${c?esc(c.codigo_redmine||''):''}"></div><div class="form-group"><label class="form-label">UN</label><input class="form-input" id="f-un" value="${c?esc(c.un||''):''}"></div></div>
+    <div class="form-group"><label class="form-label">Observaciones</label><textarea class="form-input" id="f-obs" rows="2">${c?esc(c.obs||''):''}</textarea></div>
+    <div class="btn-row"><button class="btn-sec" onclick="closeModal()">Cancelar</button><button class="btn-prim" id="btn-sv" onclick="saveCap(${c?c.id:'null'})">${c?'Guardar':'Agregar'}</button></div>`);
+}
+
+async function saveCap(id){
+  if(!canEdit())return;
+  const tit=document.getElementById('f-tit').value.trim();
+  if(!tit){alert('El título es obligatorio');return;}
+  const isNew=String(id)==='null';
+  const obj={titulo:tit,tipo_codigo:document.getElementById('f-tipo').value,area:document.getElementById('f-area').value.trim(),fecha:document.getElementById('f-fecha').value,bimestre:document.getElementById('f-bim').value,estado:document.getElementById('f-est').value,duracion:parseFloat(document.getElementById('f-dur').value)||1,participantes_esperados:parseInt(document.getElementById('f-par').value)||1,nota_aprobacion:parseFloat(document.getElementById('f-nota').value)||6,instructor:document.getElementById('f-inst').value.trim(),obs:document.getElementById('f-obs').value.trim(),codigo_redmine:document.getElementById('f-redmine')?document.getElementById('f-redmine').value.trim()||null:null,un:document.getElementById('f-un')?document.getElementById('f-un').value.trim()||null:null};
+  const btn=document.getElementById('btn-sv');if(btn){btn.disabled=true;btn.textContent='Guardando...';}
+  setSyncStatus('syncing');
+  try{
+    if(isNew){const r=await api('POST','capacitaciones',obj,'');const n=Array.isArray(r)?r[0]:r;if(n)caps.push(n);toast('Capacitación creada');}
+    else{await api('PATCH','capacitaciones',obj,`?id=eq.${id}`);const i=caps.findIndex(c=>c.id===Number(id));if(i>=0)caps[i]={...caps[i],...obj};toast('Actualizada');}
+    setSyncStatus('ok');updateSub();closeModal();renderContent();
+  }catch(e){setSyncStatus('error');toast('Error');if(btn){btn.disabled=false;btn.textContent=isNew?'Agregar':'Guardar';}}
+}
+
+async function deleteCap(id){
+  if(!canEdit()||!confirm('¿Eliminar esta capacitación y todos sus datos?'))return;
+  try{await api('DELETE','capacitaciones','',`?id=eq.${id}`);caps=caps.filter(c=>c.id!==id);asistentes=asistentes.filter(a=>a.capacitacion_id!==id);materiales=materiales.filter(m=>m.capacitacion_id!==id);evaluaciones=evaluaciones.filter(e=>e.capacitacion_id!==id);toast('Eliminada');closeModal();updateSub();renderContent();}catch(e){toast('Error');}
+}
+
+async function addTipo(){
+  if(!isAdmin())return;
+  const codigo=prompt('Código del tipo (ej: LIDERAZGO):');if(!codigo||!codigo.trim())return;
+  const codigoU=codigo.trim().toUpperCase();
+  if(tipos.find(t=>t.codigo===codigoU)){toast('Ya existe ese tipo');return;}
+  const nombre=prompt('Nombre completo:');if(!nombre||!nombre.trim())return;
+  const tieneEval=confirm('¿Este tipo tiene evaluación con nota?');
+  const tieneRepo=confirm('¿Este tipo tiene repositorio de materiales?');
+  try{const r=await api('POST','tipos_capacitacion',{codigo:codigoU,nombre:nombre.trim(),tiene_evaluacion:tieneEval,tiene_repositorio:tieneRepo},'');const nv=Array.isArray(r)?r[0]:r;if(nv)tipos.push(nv);populateFilters();renderContent();toast('Tipo agregado');}catch(e){toast('Error');}
+}
+
+async function addUN(){if(!isAdmin())return;const n=prompt('Nombre de la nueva UN:');if(!n||!n.trim())return;if(uns.find(u=>u.nombre===n.trim())){toast('Ya existe');return;}try{const r=await api('POST','unidades_negocio',{nombre:n.trim()},'');const nv=Array.isArray(r)?r[0]:r;if(nv)uns.push(nv);populateFilters();renderContent();toast('UN agregada');}catch(e){toast('Error');}}
+async function delUN(id,nombre){if(!isAdmin()||!confirm(`¿Eliminar la UN "${nombre}"?`))return;try{await api('DELETE','unidades_negocio','',`?id=eq.${id}`);uns=uns.filter(u=>u.id!==id);populateFilters();renderContent();toast('UN eliminada');}catch(e){toast('Error');}}
+async function addSector(){if(!isAdmin())return;if(!uns.length){alert('Primero agregá una UN.');return;}const unN=prompt(`¿A qué UN pertenece?\nOpciones: ${uns.map(u=>u.nombre).join(', ')}`);if(!unN)return;const unReal=uns.find(u=>u.nombre.toLowerCase()===unN.trim().toLowerCase());if(!unReal){alert('UN no encontrada.');return;}const n=prompt('Nombre del sector:');if(!n||!n.trim())return;if(sectores.find(s=>s.nombre.toLowerCase()===n.trim().toLowerCase()&&s.un===unReal.nombre)){toast('Ya existe');return;}try{const r=await api('POST','sectores',{nombre:n.trim(),un:unReal.nombre},'');const nv=Array.isArray(r)?r[0]:r;if(nv)sectores.push(nv);populateFilters();renderContent();toast('Sector agregado');}catch(e){toast('Error');}}
+async function delSector(id,nombre){if(!isAdmin()||!confirm(`¿Eliminar "${nombre}"?`))return;try{await api('DELETE','sectores','',`?id=eq.${id}`);sectores=sectores.filter(s=>s.id!==id);populateFilters();renderContent();toast('Sector eliminado');}catch(e){toast('Error');}}
+
+function openNewUsuario(){
+  const unOpts='<option value="">Sin restricción</option>'+uns.map(u=>`<option>${u.nombre}</option>`).join('');
+  const secOpts='<option value="">Sin restricción</option>'+sectores.map(s=>`<option>${s.nombre}</option>`).join('');
+  showModal(`<div class="modal-handle"></div>
+    <div style="font-size:14px;font-weight:600;color:#111;margin-bottom:12px">Nuevo usuario</div>
+    <div class="form-group"><label class="form-label">Nombre *</label><input class="form-input" id="u-nombre" placeholder="Juan Pérez"></div>
+    <div class="form-group"><label class="form-label">Email *</label><input class="form-input" id="u-email" type="email" placeholder="juan@empresa.com"></div>
+    <div class="form-group"><label class="form-label">Contraseña *</label><input class="form-input" id="u-pass" type="text" placeholder="Contraseña inicial"></div>
+    <div class="form-group"><label class="form-label">Rol</label><select class="form-input" id="u-rol" onchange="this.value==='admin'?document.getElementById('rol-fields').style.display='none':document.getElementById('rol-fields').style.display=''"><option value="visor">Visor</option><option value="admin">Administrador</option></select></div>
+    <div id="rol-fields"><div class="form-row"><div class="form-group"><label class="form-label">UN</label><select class="form-input" id="u-un">${unOpts}</select></div><div class="form-group"><label class="form-label">Sector</label><select class="form-input" id="u-sec">${secOpts}</select></div></div></div>
+    <div class="btn-row"><button class="btn-sec" onclick="closeModal()">Cancelar</button><button class="btn-prim" onclick="saveUsuario(null)">Crear</button></div>`);
+}
+
+function editUsuario(id){
+  const u=usuarios.find(x=>x.id===id);if(!u)return;
+  const unOpts='<option value="">Sin restricción</option>'+uns.map(x=>`<option${u.un===x.nombre?' selected':''}>${x.nombre}</option>`).join('');
+  const secOpts='<option value="">Sin restricción</option>'+sectores.map(x=>`<option${u.sector===x.nombre?' selected':''}>${x.nombre}</option>`).join('');
+  showModal(`<div class="modal-handle"></div>
+    <div style="font-size:14px;font-weight:600;color:#111;margin-bottom:12px">Editar usuario</div>
+    <div class="form-group"><label class="form-label">Nombre *</label><input class="form-input" id="u-nombre" value="${esc(u.nombre)}"></div>
+    <div class="form-group"><label class="form-label">Email *</label><input class="form-input" id="u-email" type="email" value="${esc(u.email)}"></div>
+    <div class="form-group"><label class="form-label">Nueva contraseña (vacío = no cambia)</label><input class="form-input" id="u-pass" type="text" placeholder="Nueva contraseña"></div>
+    <div class="form-group"><label class="form-label">Rol</label><select class="form-input" id="u-rol" onchange="this.value==='admin'?document.getElementById('rol-fields').style.display='none':document.getElementById('rol-fields').style.display=''"><option value="visor"${u.rol==='visor'?' selected':''}>Visor</option><option value="admin"${u.rol==='admin'?' selected':''}>Administrador</option></select></div>
+    <div id="rol-fields" style="${u.rol==='admin'?'display:none':''}"><div class="form-row"><div class="form-group"><label class="form-label">UN</label><select class="form-input" id="u-un">${unOpts}</select></div><div class="form-group"><label class="form-label">Sector</label><select class="form-input" id="u-sec">${secOpts}</select></div></div></div>
+    <div class="btn-row"><button class="btn-sec" onclick="closeModal()">Cancelar</button><button class="btn-prim" onclick="saveUsuario(${id})">Guardar</button></div>`);
+}
+
+async function saveUsuario(id){
+  const nombre=document.getElementById('u-nombre').value.trim();
+  const email=document.getElementById('u-email').value.trim().toLowerCase();
+  const pass=document.getElementById('u-pass').value.trim();
+  const rol=document.getElementById('u-rol').value;
+  const un=rol==='admin'?null:(document.getElementById('u-un').value||null);
+  const sector=rol==='admin'?null:(document.getElementById('u-sec').value||null);
+  if(!nombre||!email){alert('Nombre y email son obligatorios');return;}
+  const isNew=!id;if(isNew&&!pass){alert('La contraseña es obligatoria');return;}
+  const obj={nombre,email,rol,un,sector};if(pass)obj.password_hash=pass;
+  try{
+    if(isNew){const r=await api('POST','usuarios',{...obj,activo:true},'');const nv=Array.isArray(r)?r[0]:r;if(nv)usuarios.push(nv);toast('Usuario creado');}
+    else{await api('PATCH','usuarios',obj,`?id=eq.${id}`);const i=usuarios.findIndex(u=>u.id===id);if(i>=0)usuarios[i]={...usuarios[i],...obj};toast('Actualizado');}
+    closeModal();renderContent();
+  }catch(e){toast('Error: '+e.message);}
+}
+
+async function toggleUsuario(id,nuevoEstado){
+  try{await api('PATCH','usuarios',{activo:nuevoEstado},`?id=eq.${id}`);const i=usuarios.findIndex(u=>u.id===id);if(i>=0)usuarios[i].activo=nuevoEstado;toast(nuevoEstado?'Usuario activado':'Desactivado');renderContent();}catch(e){toast('Error');}
+}
+
+function renderCharts(){
+  const isDark=window.matchMedia('(prefers-color-scheme:dark)').matches;
+  const gridColor=isDark?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.06)';
+  const textColor=isDark?'#aaa':'#888';
+
+  const ctxL=document.getElementById('chart-linea');
+  const dmEl=document.getElementById('chart-data-linea');
+  if(ctxL&&dmEl){
+    try{
+      const dm=JSON.parse(dmEl.textContent);
+      if(window._chartLinea) window._chartLinea.destroy();
+      window._chartLinea=new Chart(ctxL,{type:'line',data:{labels:dm.map(d=>d.m),datasets:[
+        {label:'Planificadas',data:dm.map(d=>d.planificadas),borderColor:'#85B7EB',backgroundColor:'rgba(133,183,235,0.12)',borderWidth:2,pointRadius:4,pointBackgroundColor:'#85B7EB',tension:0.35,fill:true},
+        {label:'Realizadas',data:dm.map(d=>d.realizadas),borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.12)',borderWidth:2.5,pointRadius:5,pointBackgroundColor:'#1D9E75',tension:0.35,fill:true}
+      ]},options:{responsive:true,plugins:{legend:{labels:{font:{size:11},color:textColor}}},scales:{y:{beginAtZero:true,ticks:{stepSize:1,color:textColor,font:{size:10}},grid:{color:gridColor}},x:{ticks:{color:textColor,font:{size:10}},grid:{color:gridColor}}}}});
+    }catch(e){console.warn('chart-linea error',e);}
+  }
+
+  const ctxE=document.getElementById('chart-eval');
+  const edEl=document.getElementById('chart-data-eval');
+  if(ctxE&&edEl){
+    try{
+      const ed=JSON.parse(edEl.textContent);
+      if(!ed.length)return;
+      if(window._chartEval) window._chartEval.destroy();
+      window._chartEval=new Chart(ctxE,{type:'bar',data:{labels:ed.map(d=>d.titulo),datasets:[
+        {label:'Nota promedio /10',data:ed.map(d=>d.prom?Math.round(d.prom*10)/10:0),backgroundColor:'rgba(127,119,221,0.75)',borderColor:'#7F77DD',borderWidth:1.5,borderRadius:4},
+        {label:'% Aprobados',data:ed.map(d=>d.apr||0),backgroundColor:'rgba(29,158,117,0.65)',borderColor:'#1D9E75',borderWidth:1.5,borderRadius:4}
+      ]},options:{indexAxis:'y',responsive:true,plugins:{legend:{labels:{font:{size:11},color:textColor}},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+(ctx.datasetIndex===0?ctx.parsed.x+'/10':ctx.parsed.x+'%')}}},scales:{y:{ticks:{color:textColor,font:{size:10}},grid:{color:gridColor}},x:{beginAtZero:true,max:100,ticks:{color:textColor,font:{size:10}},grid:{color:gridColor}}}}});
+    }catch(e){console.warn('chart-eval error',e);}
+  }
+}
+
+function openForzarCumplimiento(capId){
+  const c=caps.find(x=>x.id===capId);if(!c)return;
+  const a=getA(capId);
+  const comp=a.filter(x=>x.completo).length;
+  showModal(`<div class="modal-handle"></div>
+    <div style="font-size:14px;font-weight:600;color:#111;margin-bottom:6px">✍ Registro en papel</div>
+    <p style="font-size:12px;color:#777;margin-bottom:14px">Usá esto cuando los participantes firmaron en papel y no tenés el Excel. Podés registrar sus datos manualmente o actualizar el total de presentes.</p>
+    <div style="background:#E6F1FB;border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:12px;color:#185FA5">
+      Actualmente: <strong>${comp} presentes registrados</strong> de ${c.participantes_esperados} esperados.
+    </div>
+    <div style="font-size:12px;font-weight:600;color:#111;margin-bottom:10px">Opción 1 — Agregar participante individual</div>
+    <div class="form-row" style="margin-bottom:8px">
+      <div class="form-group"><label class="form-label">Legajo *</label><input class="form-input" id="fp-legajo" placeholder="Ej: 10025"></div>
+      <div class="form-group"><label class="form-label">Nombre *</label><input class="form-input" id="fp-nombre" placeholder="Apellido Nombre"></div>
+    </div>
+    <div class="form-row" style="margin-bottom:8px">
+      <div class="form-group"><label class="form-label">UN</label><input class="form-input" id="fp-un" placeholder="Unidad de negocio" list="fp-un-list"><datalist id="fp-un-list">${uns.map(u=>`<option value="${esc(u.nombre)}">`).join('')}</datalist></div>
+      <div class="form-group"><label class="form-label">Sector</label><input class="form-input" id="fp-sector" placeholder="Sector" list="fp-sec-list"><datalist id="fp-sec-list">${sectores.map(s=>`<option value="${esc(s.nombre)}">`).join('')}</datalist></div>
+    </div>
+    <button class="btn-prim" style="width:100%;margin-bottom:16px" onclick="agregarParticipantePapel(${capId})">Agregar participante</button>
+    <div style="border-top:1px solid #eee;padding-top:14px">
+      <div style="font-size:12px;font-weight:600;color:#111;margin-bottom:6px">Opción 2 — Forzar actualización de estado</div>
+      <p style="font-size:11px;color:#777;margin-bottom:10px">Marca la capacitación como Realizada independientemente de los registros cargados.</p>
+      <button class="btn-prim" style="width:100%;background:#7F77DD" onclick="forzarRealizada(${capId})">Marcar como Realizada</button>
+    </div>
+    <button class="btn-sec" style="width:100%;margin-top:10px" onclick="buildDetail(${capId})">← Volver</button>`);
+}
+
+async function agregarParticipantePapel(capId){
+  const legajo=document.getElementById('fp-legajo').value.trim();
+  const nombre=document.getElementById('fp-nombre').value.trim();
+  const un=document.getElementById('fp-un').value.trim();
+  const sector=document.getElementById('fp-sector').value.trim();
+  if(!legajo||!nombre){alert('Legajo y nombre son obligatorios');return;}
+  try{
+    const existing=await api('GET','asistentes','',`?capacitacion_id=eq.${capId}&legajo=eq.${encodeURIComponent(legajo)}`);
+    if(existing&&existing.length){
+      await api('PATCH','asistentes',{completo:true,nombre,un,sector},`?capacitacion_id=eq.${capId}&legajo=eq.${encodeURIComponent(legajo)}`);
+      const i=asistentes.findIndex(a=>a.capacitacion_id===capId&&a.legajo===legajo);
+      if(i>=0) asistentes[i]={...asistentes[i],completo:true,nombre,un,sector};
+      toast('Participante actualizado');
+    }else{
+      const r=await api('POST','asistentes',{capacitacion_id:capId,legajo,nombre,un,sector,completo:true},'');
+      const nv=Array.isArray(r)?r[0]:r;if(nv)asistentes.push(nv);
+      toast('Participante agregado');
+    }
+    if(un&&!uns.find(u=>u.nombre===un)){
+      const r=await api('POST','unidades_negocio',{nombre:un},'');
+      const nv=Array.isArray(r)?r[0]:r;if(nv)uns.push(nv);
+    }
+    if(sector&&un&&!sectores.find(s=>s.nombre===sector&&s.un===un)){
+      const r=await api('POST','sectores',{nombre:sector,un},'');
+      const nv=Array.isArray(r)?r[0]:r;if(nv)sectores.push(nv);
+    }
+    document.getElementById('fp-legajo').value='';
+    document.getElementById('fp-nombre').value='';
+    document.getElementById('fp-un').value='';
+    document.getElementById('fp-sector').value='';
+    renderContent();
+  }catch(e){toast('Error al guardar: '+e.message);}
+}
+
+async function forzarRealizada(capId){
+  if(!confirm('¿Marcar esta capacitación como Realizada?'))return;
+  try{
+    await api('PATCH','capacitaciones',{estado:'Realizada'},`?id=eq.${capId}`);
+    const i=caps.findIndex(c=>c.id===capId);if(i>=0)caps[i].estado='Realizada';
+    toast('Capacitación marcada como Realizada');
+    closeModal();renderContent();
+  }catch(e){toast('Error');}
+}
+
+function exportPlantillaCaps(){
+  const rows=[{codigo_redmine:'#35167',titulo:'Ejemplo capacitacion 1° Bimestre',tipo_codigo:'REMO',un:'Dist y Logistica',area:'Operativos',fecha:'28/02/2026',bimestre:1,participantes_esperados:150,duracion:1,instructor:'Responsable',estado:'Programada',nota_aprobacion:6,obs:''}];
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.json_to_sheet(rows);
+  ws['!cols']=[{wch:14},{wch:45},{wch:14},{wch:22},{wch:18},{wch:14},{wch:8},{wch:22},{wch:8},{wch:22},{wch:12},{wch:14},{wch:30}];
+  XLSX.utils.book_append_sheet(wb,ws,'Plan');
+  XLSX.writeFile(wb,'plantilla_plan_capacitacion.xlsx');
+  toast('Plantilla descargada');
+}
+
+function exportPlanActual(){
+  if(!caps.length){toast('No hay capacitaciones');return;}
+  const bimNum={'1° Bimestre (Ene-Feb)':1,'2° Bimestre (Mar-Abr)':2,'3° Bimestre (May-Jun)':3,'4° Bimestre (Jul-Ago)':4,'5° Bimestre (Sep-Oct)':5,'6° Bimestre (Nov-Dic)':6};
+  const rows=caps.map(c=>({codigo_redmine:c.codigo_redmine||'',titulo:c.titulo,tipo_codigo:c.tipo_codigo||'',un:c.un||'',area:c.area||'',fecha:c.fecha?fmtF(c.fecha):'',bimestre:bimNum[c.bimestre]||'',participantes_esperados:c.participantes_esperados||'',duracion:c.duracion||'',instructor:c.instructor||'',estado:c.estado||'',nota_aprobacion:c.nota_aprobacion||6,obs:c.obs||''}));
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.json_to_sheet(rows);
+  ws['!cols']=[{wch:14},{wch:45},{wch:14},{wch:22},{wch:18},{wch:14},{wch:8},{wch:22},{wch:8},{wch:22},{wch:12},{wch:14},{wch:30}];
+  XLSX.utils.book_append_sheet(wb,ws,'Plan');
+  XLSX.writeFile(wb,'plan_capacitacion_2026.xlsx');
+  toast('Plan exportado');
+}
+
+async function importarCaps(event){
+  if(!isAdmin()){toast('Sin permisos');return;}
+  const file=event.target.files[0];if(!file)return;
+  const bimMap={1:'1° Bimestre (Ene-Feb)',2:'2° Bimestre (Mar-Abr)',3:'3° Bimestre (May-Jun)',4:'4° Bimestre (Jul-Ago)',5:'5° Bimestre (Sep-Oct)',6:'6° Bimestre (Nov-Dic)'};
+  const reader=new FileReader();
+  reader.onload=async function(ev){
+    try{
+      const wb=XLSX.read(ev.target.result,{type:'array'});
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+      if(!rows.length){alert('El archivo está vacío');return;}
+      let creadas=0,actualizadas=0,errores=0;
+      setSyncStatus('syncing');
+      toast('Importando...',30000);
+      for(const r of rows){
+        const codigo=String(r.codigo_redmine||r.codigo||'').trim();
+        const titulo=String(r.titulo||'').trim();
+        if(!titulo){errores++;continue;}
+        let fecha='';
+        const fr=String(r.fecha||'').trim();
+        if(fr){
+          if(fr.includes('/')){const p=fr.split('/');if(p.length===3)fecha=((p[2].length===2)?'20'+p[2]:p[2])+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');}
+          else if(fr.includes('-'))fecha=fr;
+        }
+        const bimNum=parseInt(r.bimestre)||0;
+        const bimestre=bimMap[bimNum]||String(r.bimestre||'');
+        const obj={titulo,tipo_codigo:String(r.tipo_codigo||'REMO').trim().toUpperCase(),un:String(r.un||'').trim()||null,area:String(r.area||'').trim(),fecha,bimestre,participantes_esperados:parseInt(r.participantes_esperados)||10,duracion:parseFloat(r.duracion)||1,instructor:String(r.instructor||'').trim(),estado:String(r.estado||'Programada').trim(),nota_aprobacion:parseFloat(r.nota_aprobacion)||6,obs:String(r.obs||'').trim(),codigo_redmine:codigo||null};
+        try{
+          let existente=null;
+          if(codigo){
+            const found=await api('GET','capacitaciones','','?codigo_redmine=eq.'+encodeURIComponent(codigo));
+            if(found&&found.length)existente=found[0];
+          }
+          if(existente){
+            await api('PATCH','capacitaciones',obj,'?id=eq.'+existente.id);
+            const i=caps.findIndex(c=>c.id===existente.id);
+            if(i>=0)caps[i]={...caps[i],...obj};else caps.push({...existente,...obj});
+            actualizadas++;
+          }else{
+            const nr=await api('POST','capacitaciones',obj,'');
+            const nv=Array.isArray(nr)?nr[0]:nr;if(nv)caps.push(nv);
+            creadas++;
+          }
+          if(obj.un&&!uns.find(u=>u.nombre===obj.un)){
+            const ur=await api('POST','unidades_negocio',{nombre:obj.un},'');
+            const unv=Array.isArray(ur)?ur[0]:ur;if(unv)uns.push(unv);
+          }
+        }catch(rowErr){errores++;console.warn('Error fila',titulo,rowErr);}
+      }
+      setSyncStatus('ok');populateFilters();renderContent();
+      alert('Importación: '+creadas+' creadas, '+actualizadas+' actualizadas'+(errores?', '+errores+' errores':''));
+    }catch(err){setSyncStatus('error');alert('Error: '+err.message);}
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function showModal(html){document.getElementById('modal-box').innerHTML=html;document.getElementById('modal-overlay').classList.add('open');}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');}
+function overlayClick(e){if(e.target===document.getElementById('modal-overlay'))closeModal();}
+function fmtF(f){if(!f)return'—';const[y,m,d]=f.split('-');return`${d}/${m}/${y}`;}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// FORGOT PASSWORD
+function openForgot(){
+  const overlay=document.getElementById('forgot-overlay');
+  overlay.style.display='flex';
+  document.getElementById('forgot-email').value='';
+  document.getElementById('forgot-error').style.display='none';
+  document.getElementById('forgot-code-box').style.display='none';
+  document.getElementById('forgot-btn').style.display='inline-block';
+}
+function closeForgot(){
+  document.getElementById('forgot-overlay').style.display='none';
+}
+async function doForgot(){
+  const email=document.getElementById('forgot-email').value.trim().toLowerCase();
+  if(!email){alert('Ingresá tu email');return;}
+  document.getElementById('forgot-error').style.display='none';
+  document.getElementById('forgot-code-box').style.display='none';
+  try{
+    const res=await api('GET','usuarios','',`?email=eq.${encodeURIComponent(email)}&activo=eq.true`);
+    if(!res||!res.length){document.getElementById('forgot-error').style.display='block';return;}
+    const code=Math.random().toString(36).substring(2,8).toUpperCase();
+    document.getElementById('forgot-code').textContent=code;
+    document.getElementById('forgot-code-box').style.display='block';
+    document.getElementById('forgot-btn').style.display='none';
+  }catch(e){alert('Error de conexión');}
+}
+
+// INIT
+async function init(){
+  // verificar si es acceso a evaluacion publica
+  const params=new URLSearchParams(window.location.search);
+  const evalId=params.get('eval');
+  if(evalId){
+    // cargar datos minimos y mostrar evaluacion
+    try{
+      const [ev,pq,cap]=await Promise.all([
+        api('GET','evaluaciones','',`?id=eq.${evalId}`),
+        api('GET','preguntas_evaluacion','',`?evaluacion_id=eq.${evalId}&order=orden.asc`),
+        api('GET','capacitaciones','','?order=id.asc')
+      ]);
+      evaluaciones=ev||[];preguntas=pq||[];caps=cap||[];
+      const tiposData=await api('GET','tipos_capacitacion','','?activo=eq.true');
+      tipos=tiposData||[];
+      document.getElementById('login-wrap').style.display='none';
+      document.getElementById('app-wrap').style.display='none';
+      renderEvalPublica(parseInt(evalId));
+    }catch(e){document.body.innerHTML='<div class="eval-public-wrap"><div class="eval-public-card"><p style="text-align:center;padding:40px;color:#888">Error al cargar la evaluación.</p></div></div>';}
+    return;
+  }
+  // app normal
+  const savedUser=sessionStorage.getItem('capUser');
+  if(savedUser){try{currentUser=JSON.parse(savedUser);showApp();}catch(e){}}
+}
+
+setInterval(()=>{if(currentUser)loadAll();},30000);
+init();
+</script>
+</body>
+</html>
